@@ -2,6 +2,18 @@
 **/build/
 !**/src/**/build/
 
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Prisma generated client
+/generated/prisma
+
+# Environment variables
+.env
+
 # Ignore Gradle GUI config
 gradle-app.setting
 
