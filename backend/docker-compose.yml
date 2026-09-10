@@ -1,0 +1,32 @@
+# PatientPath — local development database
+# Team Orange · CS 411W
+#
+# Every developer runs their own copy of this container. Nobody connects to
+# anyone else's instance. Schemas stay in sync through the committed
+# migration files in prisma/migrations/, not through a shared database.
+#
+# Start it:   docker compose up -d
+# Stop it:    docker compose down
+# Wipe it:    docker compose down -v   (deletes all data; re-run migrations after)
+
+services:
+  db:
+    image: postgres:17
+    container_name: patientpath-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: patientpath
+      POSTGRES_PASSWORD: devpassword
+      POSTGRES_DB: patientpath
+    ports:
+      - "5432:5432"
+    volumes:
+      - patientpath-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U patientpath -d patientpath"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  patientpath-data:

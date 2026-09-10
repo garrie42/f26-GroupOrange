@@ -1,7 +1,12 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
+// PatientPath — Prisma schema
+// Team Orange · CS 411W
+//
+// Modeled from the ERD on slide 56 of the CS 410 prototype deck
+// ("Database Schema — Entity Relationship Diagram") and the CRUD
+// mapping on slide 57.
+//
+// Table and column names are mapped to snake_case to match the ERD.
+// Model and field names stay in Prisma's PascalCase/camelCase convention.
 
 generator client {
   provider = "prisma-client"
@@ -10,4 +15,254 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+/// Referral lifecycle from the Referral Tracking System feature:
+/// Pending -> In Review -> Accepted -> Complete
+enum ReferralStatus {
+  PENDING
+  IN_REVIEW
+  ACCEPTED
+  COMPLETE
+
+  @@map("referral_status")
+}
+
+/// Action types written to the append-only audit log by LogAccessEvent.
+enum AuditActionType {
+  LOGIN
+  LOGIN_FAILED
+  LOGOUT
+  RECORD_UPLOAD
+  RECORD_ACCESS
+  REFERRAL_CREATE
+  REFERRAL_STATUS_CHANGE
+  CONSENT_GRANT
+  CONSENT_REVOKE
+  ROLE_CHANGE
+  ACCOUNT_LOCKOUT
+
+  @@map("audit_action_type")
+}
+
+// ---------------------------------------------------------------------------
+// Identity & access
+// ---------------------------------------------------------------------------
+
+model Organization {
+  orgId String @id @default(uuid()) @map("org_id") @db.Uuid
+  name  String @db.VarChar(255)
+  /// Hospital, private practice, specialty clinic, etc.
+  type  String @db.VarChar(100)
+
+  users User[]
+
+  @@map("organizations")
+}
+
+model User {
+  userId     String  @id @default(uuid()) @map("user_id") @db.Uuid
+  orgId      String  @map("org_id") @db.Uuid
+  roleId     String  @map("role_id") @db.Uuid
+  name       String  @db.VarChar(255)
+  email      String  @unique @db.VarChar(255)
+  mfaEnabled Boolean @default(false) @map("mfa_enabled")
+
+  // Not in the May ERD — required for the Sprint 1 login + TOTP story.
+  passwordHash String? @map("password_hash") @db.VarChar(255)
+  mfaSecret    String? @map("mfa_secret") @db.VarChar(255)
+
+  organization Organization @relation(fields: [orgId], references: [orgId])
+  role         Role         @relation(fields: [roleId], references: [roleId])
+
+  patient           Patient?
+  uploadedRecords   Record[]                @relation("RecordUploader")
+  referralsSent     Referral[]              @relation("ReferringProvider")
+  referralsReceived Referral[]              @relation("ReceivingProvider")
+  statusChanges     ReferralStatusHistory[]
+  consentsGranted   Consent[]               @relation("ConsentGrantedBy")
+  auditLogs         AuditLog[]
+
+  @@index([orgId])
+  @@index([roleId])
+  @@map("users")
+}
+
+model Role {
+  roleId      String  @id @default(uuid()) @map("role_id") @db.Uuid
+  roleName    String  @unique @map("role_name") @db.VarChar(50)
+  description String? @db.VarChar(255)
+
+  users           User[]
+  rolePermissions RolePermission[]
+
+  @@map("roles")
+}
+
+model Permission {
+  permissionId   String @id @default(uuid()) @map("permission_id") @db.Uuid
+  permissionName String @unique @map("permission_name") @db.VarChar(100)
+  /// What the permission applies to, e.g. "records", "referrals".
+  resource       String @db.VarChar(100)
+  /// What may be done to it, e.g. "create", "read", "update".
+  action         String @db.VarChar(50)
+
+  rolePermissions RolePermission[]
+
+  @@map("permissions")
+}
+
+/// M:M junction resolving Role <-> Permission (RBAC).
+model RolePermission {
+  roleId       String @map("role_id") @db.Uuid
+  permissionId String @map("permission_id") @db.Uuid
+
+  role       Role       @relation(fields: [roleId], references: [roleId], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [permissionId], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@map("role_permission")
+}
+
+// ---------------------------------------------------------------------------
+// Patients & records
+// ---------------------------------------------------------------------------
+
+model Patient {
+  patientId String   @id @default(uuid()) @map("patient_id") @db.Uuid
+  /// Present once the patient has a portal login; null for record-only patients.
+  userId    String?  @unique @map("user_id") @db.Uuid
+  firstName String   @map("first_name") @db.VarChar(100)
+  dob       DateTime @db.Date
+
+  user      User?      @relation(fields: [userId], references: [userId])
+  records   Record[]
+  referrals Referral[]
+  consents  Consent[]
+
+  @@map("patients")
+}
+
+model Record {
+  recordId   String   @id @default(uuid()) @map("record_id") @db.Uuid
+  patientId  String   @map("patient_id") @db.Uuid
+  uploadedBy String   @map("uploaded_by") @db.Uuid
+  fileType   String   @map("file_type") @db.VarChar(50)
+  uploadDate DateTime @default(now()) @map("upload_date") @db.Timestamptz(6)
+
+  patient   Patient          @relation(fields: [patientId], references: [patientId])
+  uploader  User             @relation("RecordUploader", fields: [uploadedBy], references: [userId])
+  referrals ReferralRecord[]
+
+  @@index([patientId])
+  @@map("records")
+}
+
+// ---------------------------------------------------------------------------
+// Referrals
+// ---------------------------------------------------------------------------
+
+model Referral {
+  referralId String @id @default(uuid()) @map("referral_id") @db.Uuid
+  patientId  String @map("patient_id") @db.Uuid
+  /// The PCP who initiated the referral.
+  refProviderId String @map("ref_provider_id") @db.Uuid
+  /// The specialist receiving it.
+  recProviderId String @map("rec_provider_id") @db.Uuid
+
+  status    ReferralStatus @default(PENDING)
+  createdAt DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  // Not in the May ERD — TrackReferralStatus needs a single indexed column to
+  // measure inactivity against for the 48hr stale alert / 72hr escalation.
+  lastActivityAt DateTime @default(now()) @updatedAt @map("last_activity_at") @db.Timestamptz(6)
+
+  patient       Patient                 @relation(fields: [patientId], references: [patientId])
+  refProvider   User                    @relation("ReferringProvider", fields: [refProviderId], references: [userId])
+  recProvider   User                    @relation("ReceivingProvider", fields: [recProviderId], references: [userId])
+  records       ReferralRecord[]
+  statusHistory ReferralStatusHistory[]
+  consents      Consent[]
+
+  @@index([patientId])
+  @@index([status, lastActivityAt])
+  @@index([createdAt])
+  @@map("referrals")
+}
+
+/// M:M junction attaching uploaded records to a referral package.
+model ReferralRecord {
+  referralId String @map("referral_id") @db.Uuid
+  recordId   String @map("record_id") @db.Uuid
+
+  referral Referral @relation(fields: [referralId], references: [referralId], onDelete: Cascade)
+  record   Record   @relation(fields: [recordId], references: [recordId], onDelete: Cascade)
+
+  @@id([referralId, recordId])
+  @@map("referral_records")
+}
+
+/// Append-on-change history. A row is inserted on every Referrals.status change.
+model ReferralStatusHistory {
+  historyId  String          @id @default(uuid()) @map("history_id") @db.Uuid
+  referralId String          @map("referral_id") @db.Uuid
+  changedBy  String          @map("changed_by") @db.Uuid
+  oldStatus  ReferralStatus? @map("old_status")
+  newStatus  ReferralStatus  @map("new_status")
+  changedAt  DateTime        @default(now()) @map("changed_at") @db.Timestamptz(6)
+
+  referral      Referral @relation(fields: [referralId], references: [referralId], onDelete: Cascade)
+  changedByUser User     @relation(fields: [changedBy], references: [userId])
+
+  @@index([referralId, changedAt])
+  @@map("referral_status_history")
+}
+
+// ---------------------------------------------------------------------------
+// Consent
+// ---------------------------------------------------------------------------
+
+/// Revocation is a soft delete: is_active flips to false and revoked_at is set.
+/// Consent rows are never hard-deleted, to preserve audit integrity.
+model Consent {
+  consentId  String    @id @default(uuid()) @map("consent_id") @db.Uuid
+  patientId  String    @map("patient_id") @db.Uuid
+  referralId String    @map("referral_id") @db.Uuid
+  grantedBy  String    @map("granted_by") @db.Uuid
+  isActive   Boolean   @default(true) @map("is_active")
+  grantedAt  DateTime  @default(now()) @map("granted_at") @db.Timestamptz(6)
+  revokedAt  DateTime? @map("revoked_at") @db.Timestamptz(6)
+
+  patient       Patient  @relation(fields: [patientId], references: [patientId])
+  referral      Referral @relation(fields: [referralId], references: [referralId])
+  grantedByUser User     @relation("ConsentGrantedBy", fields: [grantedBy], references: [userId])
+
+  @@index([patientId, isActive])
+  @@index([referralId])
+  @@map("consent")
+}
+
+// ---------------------------------------------------------------------------
+// Audit
+// ---------------------------------------------------------------------------
+
+/// Append-only. No update or delete path is exposed for this table.
+model AuditLog {
+  logId      String          @id @default(uuid()) @map("log_id") @db.Uuid
+  userId     String?         @map("user_id") @db.Uuid
+  actionType AuditActionType @map("action_type")
+  timestamp  DateTime        @default(now()) @db.Timestamptz(6)
+
+  // Not in the May ERD — US-7 requires attempts logged with IP address.
+  ipAddress String? @map("ip_address") @db.Inet
+
+  user User? @relation(fields: [userId], references: [userId])
+
+  @@index([userId, timestamp])
+  @@index([timestamp])
+  @@map("audit_logs")
 }
