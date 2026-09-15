@@ -4,9 +4,13 @@ const logger = require("./middleware/logger");
 
 const errorHandler = require("./middleware/errorHandler");
 
+const devAuth = require("./middleware/devAuth");
+
 const healthRoutes = require("./routes/health.routes");
 
 const uploadRoutes = require("./routes/upload.routes");
+
+const meRoutes = require("./routes/me.routes");
 
 const app = express();
 
@@ -14,9 +18,15 @@ app.use(express.json());
 
 app.use(logger);
 
+// DEV ONLY: fills req.user from the x-dev-user header until real login exists.
+// Remove when login issues sessions/tokens.
+app.use(devAuth);
+
 app.use("/api/health", healthRoutes);
 
 app.use("/api/upload", uploadRoutes);
+
+app.use("/api/me", meRoutes);
 
 app.use(errorHandler);
 

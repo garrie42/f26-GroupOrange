@@ -9,7 +9,7 @@ yarn-debug.log*
 yarn-error.log*
 
 # Prisma generated client
-/generated/prisma
+backend/generated/ 
 
 # Environment variables
 .env
