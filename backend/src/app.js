@@ -7,6 +7,7 @@ const errorHandler = require("./middleware/errorHandler");
 const devAuth = require("./middleware/devAuth");
 
 const healthRoutes = require("./routes/health.routes");
+const authRoutes = require("./routes/auth.routes");
 
 const uploadRoutes = require("./routes/upload.routes");
 
@@ -24,6 +25,7 @@ app.use(devAuth);
 
 app.use("/api/health", healthRoutes);
 
+app.use("/api/auth", authRoutes);
 app.use("/api/upload", uploadRoutes);
 
 app.use("/api/me", meRoutes);
