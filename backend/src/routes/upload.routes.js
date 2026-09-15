@@ -1,6 +1,9 @@
 const express = require("express");
 const multer = require("multer");
 
+const requirePermission = require("../middleware/requirePermission");
+const { PERMISSIONS } = require("../auth/permissions");
+
 const router = express.Router();
 
 const allowedMimeTypes = [
@@ -27,7 +30,9 @@ const upload = multer({
     }
 });
 
-router.post("/", upload.single("file"), (req, res) => {
+// Permission check runs BEFORE multer, so unauthorized users are rejected
+// before the server buffers their file into memory.
+router.post("/", requirePermission(PERMISSIONS.RECORDS_UPLOAD), upload.single("file"), (req, res) => {
     if (!req.file) {
         return res.status(400).json({
             error: "No file uploaded"
