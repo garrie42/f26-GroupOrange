@@ -1,0 +1,29 @@
+.login-page {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: var(--space-xl) var(--space-md);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 480px;
+}
+
+.login-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-md);
+}
+
+.login-error {
+  color: var(--color-error);
+  text-align: center;
+  margin: var(--space-sm) 0;
+}
+
+.login-message {
+  color: var(--color-success);
+  text-align: center;
+  margin: var(--space-sm) 0;
+}
