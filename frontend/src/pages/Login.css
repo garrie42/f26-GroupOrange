@@ -1,0 +1,51 @@
+.login-page {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: var(--space-xl) var(--space-md);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 480px;
+}
+
+.login-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-md);
+}
+
+.login-error {
+  color: var(--color-error);
+  text-align: center;
+  margin: var(--space-sm) 0;
+}
+
+.login-message {
+  color: var(--color-success);
+  text-align: center;
+  margin: var(--space-sm) 0;
+}
+
+/* MFA setup */
+
+.mfa-instructions {
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+  margin-bottom: var(--space-sm);
+}
+
+.mfa-secret {
+  background-color: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+  margin: var(--space-md) 0;
+  font-family: monospace;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  text-align: center;
+  overflow-wrap: anywhere;
+  letter-spacing: 0.05em;
+}
