@@ -269,6 +269,36 @@ Set-Location ..
 Replace `describe_your_change` with a short description such as `add_appointment_status`. Commit the new folder created in `backend/prisma/migrations/`.
 
 ---
+## Developer Quick Reference
+
+Common commands used while developing PatientPath:
+
+| Task | Command |
+|---|---|
+| Start the application | `.\start.ps1` |
+| Stop the application | `.\stop.ps1` |
+| Pull and prepare team updates | `.\update.ps1` |
+| Check backend health | `http://localhost:3000/api/health` |
+| Check role permissions | `npm run check:rbac` |
+| Generate Prisma client | `npx prisma generate` |
+| View database migrations | `npx prisma migrate status` |
+
+### Before starting development
+
+1. Pull the latest changes from the team.
+2. Run `.\update.ps1` if changes were merged.
+3. Start the application with `.\start.ps1`.
+4. Verify that the backend is running before testing frontend features.
+
+### Before committing changes
+
+- Make sure PatientPath still starts successfully.
+- Test the feature or change locally.
+- Do not commit `backend/.env`.
+- Check that no real patient information was added to test data.
+- Write a clear commit message describing the change.
+
+  ---
 
 ## Troubleshooting
 
