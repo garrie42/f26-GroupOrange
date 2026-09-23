@@ -3,6 +3,7 @@ const multer = require("multer");
 
 const requirePermission = require("../middleware/requirePermission");
 const { PERMISSIONS } = require("../auth/permissions");
+const { encryptFile } = require("../utils/encryption");
 
 const router = express.Router();
 
@@ -38,12 +39,14 @@ router.post("/", requirePermission(PERMISSIONS.RECORDS_UPLOAD), upload.single("f
             error: "No file uploaded"
         });
     }
+    const encryptedFile = encryptFile(req.file.buffer);
 
     res.status(200).json({
-        message: "File uploaded successfully",
+        message: "File encrypted successfully",
         fileName: req.file.originalname,
         fileSize: req.file.size,
-        mimeType: req.file.mimetype
+        mimeType: req.file.mimetype,
+        encryptedSize: encryptedFile.encryptedData.length
     });
 });
 
