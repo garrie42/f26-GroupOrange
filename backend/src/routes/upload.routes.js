@@ -4,6 +4,7 @@ const multer = require("multer");
 const requirePermission = require("../middleware/requirePermission");
 const { PERMISSIONS } = require("../auth/permissions");
 const { encryptFile } = require("../utils/encryption");
+const prisma = require("../lib/prisma");
 const { storeEncryptedFile } = require("../utils/storage");
 
 const router = express.Router();
@@ -43,6 +44,14 @@ router.post("/", requirePermission(PERMISSIONS.RECORDS_UPLOAD), upload.single("f
 
     const encryptedFile = encryptFile(req.file.buffer);
     const storedFile = await storeEncryptedFile(encryptedFile);
+
+    await prisma.auditLog.create({
+        data: {
+            userId: req.user.userId,
+            actionType: "RECORD_UPLOAD",
+            ipAddress: req.ip
+        }
+    });
 
     res.status(200).json({
         message: "File encrypted and stored successfully",
