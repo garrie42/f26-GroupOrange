@@ -4,6 +4,7 @@ const multer = require("multer");
 const requirePermission = require("../middleware/requirePermission");
 const { PERMISSIONS } = require("../auth/permissions");
 const { encryptFile } = require("../utils/encryption");
+const prisma = require("../lib/prisma");
 
 const router = express.Router();
 
@@ -33,13 +34,21 @@ const upload = multer({
 
 // Permission check runs BEFORE multer, so unauthorized users are rejected
 // before the server buffers their file into memory.
-router.post("/", requirePermission(PERMISSIONS.RECORDS_UPLOAD), upload.single("file"), (req, res) => {
+router.post("/", requirePermission(PERMISSIONS.RECORDS_UPLOAD), upload.single("file"), async (req, res) => {
     if (!req.file) {
         return res.status(400).json({
             error: "No file uploaded"
         });
     }
     const encryptedFile = encryptFile(req.file.buffer);
+
+    await prisma.auditLog.create({
+        data: {
+            userId: req.user.userId,
+            actionType: "RECORD_UPLOAD",
+            ipAddress: req.ip
+        }
+    });
 
     res.status(200).json({
         message: "File encrypted successfully",
