@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import Button from "./Button";
+import { uploadFile } from "../api/upload";
 import "./FileUpload.css";
 
 // Mirrors the backend rules in upload.routes.js
@@ -25,12 +26,20 @@ export default function FileUpload() {
   const [file, setFile] = useState(null);
   const [error, setError] = useState("");
   const [isDragging, setIsDragging] = useState(false);
+  const [status, setStatus] = useState("idle"); // idle | uploading | success | error
+  const [progress, setProgress] = useState(0);
+  const [result, setResult] = useState(null);
   const inputRef = useRef(null);
 
+  const isUploading = status === "uploading";
+
   function handleFile(selected) {
-    if (!selected) return;
+    if (!selected || isUploading) return;
 
     const validationError = validateFile(selected);
+    setStatus("idle");
+    setResult(null);
+
     if (validationError) {
       setFile(null);
       setError(validationError);
@@ -49,23 +58,59 @@ export default function FileUpload() {
 
   function handleDragOver(event) {
     event.preventDefault();
-    setIsDragging(true);
+    if (!isUploading) setIsDragging(true);
   }
 
   function handleInputChange(event) {
     handleFile(event.target.files[0]);
-    // Reset so picking the same file again still fires onChange
     event.target.value = "";
+  }
+
+  function reset() {
+    setFile(null);
+    setError("");
+    setStatus("idle");
+    setProgress(0);
+    setResult(null);
+  }
+
+  async function handleUpload() {
+    setError("");
+    setProgress(0);
+    setStatus("uploading");
+
+    try {
+      const data = await uploadFile(file, setProgress);
+      setResult(data);
+      setStatus("success");
+    } catch (err) {
+      setError(err.message);
+      setStatus("error");
+    }
+  }
+
+  if (status === "success") {
+    return (
+      <div className="upload-success">
+        <p className="upload-success-title">Upload complete</p>
+        <p className="upload-hint">
+          {result?.fileName} ({formatSize(result?.fileSize ?? 0)})
+        </p>
+        <Button onClick={reset}>Upload another</Button>
+      </div>
+    );
   }
 
   return (
     <div>
       <div
-        className={`upload-zone ${isDragging ? "upload-zone--active" : ""}`}
+        className={`upload-zone ${isDragging ? "upload-zone--active" : ""} ${
+          isUploading ? "upload-zone--disabled" : ""
+        }`}
         onDragOver={handleDragOver}
         onDragLeave={() => setIsDragging(false)}
         onDrop={handleDrop}
-        onClick={() => inputRef.current.click()}
+        onClick={() => !isUploading && inputRef.current.click()}
       >
         <p className="upload-zone-text">Drag a file here, or click to browse</p>
         <p className="upload-hint">PDF, JPEG, or PNG up to 10 MB</p>
@@ -85,7 +130,21 @@ export default function FileUpload() {
           <span>
             {file.name} ({formatSize(file.size)})
           </span>
-          <Button onClick={() => setFile(null)}>Remove</Button>
+          <div className="upload-actions">
+            <Button onClick={reset} disabled={isUploading}>
+              Remove
+            </Button>
+            <Button onClick={handleUpload} disabled={isUploading}>
+              {isUploading ? "Uploading..." : status === "error" ? "Retry" : "Upload"}
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {isUploading && (
+        <div className="upload-progress">
+          <div className="upload-progress-bar" style={{ width: `${progress}%` }} />
+          <span className="upload-progress-label">{progress}%</span>
         </div>
       )}
     </div>
