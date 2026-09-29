@@ -5,6 +5,7 @@ import Dashboard from "./pages/Dashboard";
 import Portal from "./pages/Portal";
 import Admin from "./pages/Admin";
 import ComponentDemo from "./pages/ComponentDemo";
+import Upload from "./pages/Upload";
 
 function App() {
   return (
@@ -15,6 +16,7 @@ function App() {
         <Link to="/portal">Portal</Link>
         <Link to="/admin">Admin</Link>
         <Link to="/design-system">Design System</Link>
+        <Link to="/upload">Upload</Link>
       </nav>
 
       <Routes>
@@ -23,6 +25,7 @@ function App() {
         <Route path="/portal" element={<Portal />} />
         <Route path="/admin" element={<Admin />} />
         <Route path="/design-system" element={<ComponentDemo />} />
+        <Route path="/upload" element={<Upload />} />
       </Routes>
     </HashRouter>
   );

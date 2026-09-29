@@ -1,0 +1,84 @@
+.upload-zone {
+  border: 2px dashed #b0b8c4;
+  border-radius: 12px;
+  padding: 2rem 1rem;
+  text-align: center;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.upload-zone:hover,
+.upload-zone--active {
+  border-color: #2b6cb0;
+  background: #eef4fb;
+}
+
+.upload-zone-text {
+  margin: 0 0 0.25rem;
+  font-weight: 500;
+}
+
+.upload-hint {
+  margin: 0;
+  font-size: 0.875rem;
+  opacity: 0.7;
+}
+
+.upload-error {
+  color: #c53030;
+  margin-top: 0.75rem;
+}
+
+.upload-file {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.upload-zone--disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.upload-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.upload-progress {
+  position: relative;
+  height: 24px;
+  margin-top: 1rem;
+  border-radius: 12px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.upload-progress-bar {
+  height: 100%;
+  background: #2b6cb0;
+  transition: width 0.2s;
+}
+
+.upload-progress-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.upload-success {
+  text-align: center;
+  padding: 1rem 0;
+}
+
+.upload-success-title {
+  color: #2f855a;
+  font-weight: 600;
+  margin: 0 0 0.25rem;
+}

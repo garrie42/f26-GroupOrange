@@ -5,6 +5,7 @@ const requirePermission = require("../middleware/requirePermission");
 const { PERMISSIONS } = require("../auth/permissions");
 const { encryptFile } = require("../utils/encryption");
 const prisma = require("../lib/prisma");
+const { storeEncryptedFile } = require("../utils/storage");
 
 const router = express.Router();
 
@@ -40,7 +41,9 @@ router.post("/", requirePermission(PERMISSIONS.RECORDS_UPLOAD), upload.single("f
             error: "No file uploaded"
         });
     }
+
     const encryptedFile = encryptFile(req.file.buffer);
+    const storedFile = await storeEncryptedFile(encryptedFile);
 
     await prisma.auditLog.create({
         data: {
@@ -51,7 +54,8 @@ router.post("/", requirePermission(PERMISSIONS.RECORDS_UPLOAD), upload.single("f
     });
 
     res.status(200).json({
-        message: "File encrypted successfully",
+        message: "File encrypted and stored successfully",
+        storageId: storedFile.storageId,
         fileName: req.file.originalname,
         fileSize: req.file.size,
         mimeType: req.file.mimetype,

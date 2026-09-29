@@ -35,3 +35,6 @@ gradle-app.setting
 # Node.js
 node_modules/
 .env
+
+# Encrypted document storage
+backend/storage/
