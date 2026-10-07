@@ -4,7 +4,7 @@ import Card from "../components/Card";
 import Input from "../components/Input";
 import "./Login.css";
 
-export default function Login() {
+export default function Login({ onLoginSuccess }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -102,6 +102,7 @@ export default function Login() {
       }
 
       setMessage("MFA verified successfully.");
+      onLoginSuccess?.(email);
       setStep("success");
     } catch {
       setError("Unable to connect to the server.");
