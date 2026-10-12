@@ -13,6 +13,8 @@ const uploadRoutes = require("./routes/upload.routes");
 
 const meRoutes = require("./routes/me.routes");
 
+const referralRoutes = require("./routes/referral.routes");
+
 const app = express();
 
 app.use(express.json());
@@ -29,6 +31,8 @@ app.use("/api/auth", authRoutes);
 app.use("/api/upload", uploadRoutes);
 
 app.use("/api/me", meRoutes);
+
+app.use("/api/referrals", referralRoutes);
 
 app.use(errorHandler);
 
