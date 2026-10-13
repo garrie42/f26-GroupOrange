@@ -45,10 +45,20 @@ enum AuditActionType {
   CONSENT_REVOKE
   ROLE_CHANGE
   ACCOUNT_LOCKOUT
+  REFERRAL_STALE
+  REFERRAL_ESCALATED
 
   @@map("audit_action_type")
 }
 
+/// Alerts raised by the scheduled referral automation job (issue #65).
+/// STALE fires at the 48hr inactivity mark, ESCALATED at 72hr.
+enum ReferralAlertType {
+  STALE
+  ESCALATED
+
+  @@map("referral_alert_type")
+}
 // ---------------------------------------------------------------------------
 // Identity & access
 // ---------------------------------------------------------------------------
@@ -187,6 +197,7 @@ model Referral {
   records       ReferralRecord[]
   statusHistory ReferralStatusHistory[]
   consents      Consent[]
+  alerts        ReferralAlert[] 
 
   @@index([patientId])
   @@index([status, lastActivityAt])
@@ -220,6 +231,31 @@ model ReferralStatusHistory {
 
   @@index([referralId, changedAt])
   @@map("referral_status_history")
+}
+
+/// Stale / escalation alerts written by the scheduled automation job (issue #65).
+///
+/// Kept in its own table on purpose: Referral.lastActivityAt is @updatedAt, so
+/// any Prisma write to a referral row resets its inactivity clock. Flagging a
+/// referral as stale by updating the referral itself would make it look fresh
+/// again and it would never escalate.
+///
+/// One row per referral per alert type. The unique constraint is what stops the
+/// job from firing the same alert on every run.
+///
+/// To tell whether an alert is still current, compare firedAt with the
+/// referral's lastActivityAt: activity after firedAt means it has been worked.
+model ReferralAlert {
+  alertId    String            @id @default(uuid()) @map("alert_id") @db.Uuid
+  referralId String            @map("referral_id") @db.Uuid
+  alertType  ReferralAlertType @map("alert_type")
+  firedAt    DateTime          @default(now()) @map("fired_at") @db.Timestamptz(6)
+
+  referral Referral @relation(fields: [referralId], references: [referralId], onDelete: Cascade)
+
+  @@unique([referralId, alertType])
+  @@index([alertType, firedAt])
+  @@map("referral_alerts")
 }
 
 // ---------------------------------------------------------------------------
