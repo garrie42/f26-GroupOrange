@@ -19,6 +19,10 @@ const MOCK_RECORDS = [
   { recordId: "r-4", patientId: "p-2", fileType: "application/pdf", uploadDate: "2026-09-10T16:45:00Z" },
 ];
 
+// Set to true to test the submit error screen without a backend.
+// Set it back to false before committing.
+const MOCK_SUBMIT_FAILS = false;
+
 // Fake network delay so loading states show up while testing
 function delay(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -43,6 +47,11 @@ export async function getPatientRecords(patientId) {
 // sent: the backend takes it from the session.
 export async function createReferral({ patientId, recProviderId, recordIds }) {
   await delay(600);
+
+  if (MOCK_SUBMIT_FAILS) {
+    throw new Error("The server isn't responding right now. Please try again in a moment.");
+  }
+
   return {
     message: "Referral created successfully",
     referral: {

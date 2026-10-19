@@ -1,6 +1,12 @@
 import { useEffect, useState } from "react";
 import Button from "./Button";
-import { getPatients, getProviders, getPatientRecords } from "../api/referrals";
+import ReferralReview from "./ReferralReview";
+import {
+  getPatients,
+  getProviders,
+  getPatientRecords,
+  createReferral,
+} from "../api/referrals";
 import "./ReferralForm.css";
 
 // Date-only values (like a birthday) are stored as midnight UTC, so format
@@ -29,6 +35,24 @@ function formatFileType(mimeType) {
   return FILE_TYPE_LABELS[mimeType] || mimeType;
 }
 
+// "PENDING" -> "Pending", "IN_REVIEW" -> "In review"
+function formatStatus(status) {
+  const words = status.toLowerCase().replace("_", " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+function patientLabel(p) {
+  return `${p.firstName} · DOB ${formatDateOnly(p.dob)}`;
+}
+
+function providerLabel(p) {
+  return `${p.name} · ${p.organization.name} (${p.organization.type})`;
+}
+
+function recordLabel(r) {
+  return `${formatFileType(r.fileType)} · uploaded ${formatTimestamp(r.uploadDate)}`;
+}
+
 export default function ReferralForm() {
   const [patients, setPatients] = useState([]);
   const [providers, setProviders] = useState([]);
@@ -42,6 +66,11 @@ export default function ReferralForm() {
   const [recordsLoading, setRecordsLoading] = useState(false);
   const [recordsError, setRecordsError] = useState("");
   const [selectedRecordIds, setSelectedRecordIds] = useState([]);
+
+  const [step, setStep] = useState("form"); // form | review | success
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const [createdReferral, setCreatedReferral] = useState(null);
 
   useEffect(() => {
     Promise.all([getPatients(), getProviders()])
@@ -93,6 +122,36 @@ export default function ReferralForm() {
     );
   }
 
+  async function handleSubmit() {
+    setSubmitting(true);
+    setSubmitError("");
+
+    try {
+      const data = await createReferral({
+        patientId,
+        recProviderId,
+        recordIds: selectedRecordIds,
+      });
+      setCreatedReferral(data.referral);
+      setStep("success");
+    } catch (err) {
+      setSubmitError(err.message || "Couldn't send the referral. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  function startOver() {
+    setPatientId("");
+    setRecProviderId("");
+    setRecords([]);
+    setSelectedRecordIds([]);
+    setRecordsError("");
+    setSubmitError("");
+    setCreatedReferral(null);
+    setStep("form");
+  }
+
   // Completeness check (US4): list exactly what's still missing
   const missing = [];
   if (!patientId) missing.push("a patient");
@@ -100,8 +159,43 @@ export default function ReferralForm() {
   if (selectedRecordIds.length === 0) missing.push("at least one record");
   const isComplete = missing.length === 0;
 
+  const selectedPatient = patients.find((p) => p.patientId === patientId);
+  const selectedProvider = providers.find((p) => p.userId === recProviderId);
+  const selectedRecords = records.filter((r) => selectedRecordIds.includes(r.recordId));
+
   if (loading) return <p className="referral-hint">Loading...</p>;
   if (loadError) return <p className="referral-error">{loadError}</p>;
+
+  if (step === "success") {
+    return (
+      <div className="referral-success">
+        <p className="referral-success-title">Referral sent</p>
+        <p className="referral-hint">
+          {selectedPatient.firstName} was referred to {selectedProvider.name} with{" "}
+          {selectedRecords.length} {selectedRecords.length === 1 ? "record" : "records"}.
+          Status: {formatStatus(createdReferral.status)}.
+        </p>
+        <Button onClick={startOver}>Create another referral</Button>
+      </div>
+    );
+  }
+
+  if (step === "review") {
+    return (
+      <ReferralReview
+        patientLabel={patientLabel(selectedPatient)}
+        providerLabel={providerLabel(selectedProvider)}
+        records={selectedRecords.map((r) => ({ id: r.recordId, label: recordLabel(r) }))}
+        submitting={submitting}
+        error={submitError}
+        onBack={() => {
+          setSubmitError("");
+          setStep("form");
+        }}
+        onSubmit={handleSubmit}
+      />
+    );
+  }
 
   return (
     <div className="referral-form">
@@ -115,7 +209,7 @@ export default function ReferralForm() {
           <option value="">Select a patient</option>
           {patients.map((p) => (
             <option key={p.patientId} value={p.patientId}>
-              {p.firstName} · DOB {formatDateOnly(p.dob)}
+              {patientLabel(p)}
             </option>
           ))}
         </select>
@@ -131,7 +225,7 @@ export default function ReferralForm() {
           <option value="">Select a specialist</option>
           {providers.map((p) => (
             <option key={p.userId} value={p.userId}>
-              {p.name} · {p.organization.name} ({p.organization.type})
+              {providerLabel(p)}
             </option>
           ))}
         </select>
@@ -159,7 +253,7 @@ export default function ReferralForm() {
                 checked={selectedRecordIds.includes(r.recordId)}
                 onChange={() => toggleRecord(r.recordId)}
               />
-              {formatFileType(r.fileType)} · uploaded {formatTimestamp(r.uploadDate)}
+              {recordLabel(r)}
             </label>
           ))}
       </fieldset>
@@ -171,7 +265,9 @@ export default function ReferralForm() {
       </p>
 
       <div className="referral-actions">
-        <Button disabled={!isComplete}>Continue to review</Button>
+        <Button disabled={!isComplete} onClick={() => setStep("review")}>
+          Continue to review
+        </Button>
       </div>
     </div>
   );
