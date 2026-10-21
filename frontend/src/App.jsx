@@ -7,6 +7,7 @@ import Portal from "./pages/Portal";
 import Admin from "./pages/Admin";
 import ComponentDemo from "./pages/ComponentDemo";
 import Upload from "./pages/Upload";
+import NewReferral from "./pages/NewReferral";
 
 function App() {
   const [user, setUser] = useState(null);
@@ -68,6 +69,7 @@ function App() {
         <Route path="/admin" element={<Admin />} />
         <Route path="/design-system" element={<ComponentDemo />} />
         <Route path="/upload" element={<Upload />} />
+        <Route path="/referrals/new" element={<NewReferral />} />
       </Routes>
     </HashRouter>
   );
