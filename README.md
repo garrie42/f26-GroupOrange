@@ -268,6 +268,8 @@ Set-Location ..
 
 Replace `describe_your_change` with a short description such as `add_appointment_status`. Commit the new folder created in `backend/prisma/migrations/`.
 
+For the lab submission's database index check and scheduler explanation, see [Database support and referral automation: lab submission notes](docs/database-and-automation-lab.md).
+
 ---
 ## Developer Quick Reference
 
