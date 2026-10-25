@@ -4,6 +4,39 @@ import Input from "../components/Input";
 import Card from "../components/Card";
 import Badge from "../components/Badge";
 import Modal from "../components/Modal";
+import StatusBadge from "../components/StatusBadge";
+import StatusTimeline from "../components/StatusTimeline";
+
+const sampleHistory = [
+  {
+    id: "status-1",
+    status: "Pending",
+    changedAt: "2026-10-12T09:00:00-04:00",
+    changedBy: "Primary care provider",
+    note: "Referral submitted with supporting records.",
+  },
+  {
+    id: "status-2",
+    status: "In Review",
+    changedAt: "2026-10-12T11:30:00-04:00",
+    changedBy: "Specialist office",
+    note: "Referral and patient records are being reviewed.",
+  },
+  {
+    id: "status-3",
+    status: "Accepted",
+    changedAt: "2026-10-13T14:15:00-04:00",
+    changedBy: "Specialist office",
+    note: "Referral accepted for scheduling.",
+  },
+  {
+    id: "status-4",
+    status: "Complete",
+    changedAt: "2026-10-14T15:45:00-04:00",
+    changedBy: "Specialist",
+    note: "Consultation completed and notes returned.",
+  },
+];
 
 function ComponentDemo() {
   const [modalOpen, setModalOpen] = useState(false);
@@ -48,7 +81,8 @@ function ComponentDemo() {
 
       <br />
 
-      <Card title="Referral Status Badges">
+
+            <Card title="Referral Status Badges">
         <div
           style={{
             display: "flex",
@@ -56,15 +90,22 @@ function ComponentDemo() {
             flexWrap: "wrap",
           }}
         >
-          <Badge variant="warning">Pending</Badge>
-          <Badge variant="info">In Review</Badge>
-          <Badge variant="success">Accepted</Badge>
-          <Badge variant="neutral">Complete</Badge>
+          <StatusBadge status="Pending" />
+          <StatusBadge status="In Review" />
+          <StatusBadge status="Accepted" />
+          <StatusBadge status="Complete" />
           <Badge variant="error">Escalated</Badge>
         </div>
       </Card>
 
       <br />
+
+      <Card
+        title="Referral Status History"
+        subtitle="Sample history — dates display in your local timezone"
+      >
+        <StatusTimeline history={sampleHistory} />
+      </Card>
 
       <Card title="Modal">
         <Button onClick={() => setModalOpen(true)}>
