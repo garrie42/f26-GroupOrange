@@ -11,7 +11,10 @@ const PORT = process.env.PORT || 3000;
 const server = http.createServer(app);
 
 // Attach WebSocket connections to the same server.
-setupWebSocket(server);
+const wss = setupWebSocket(server);
+
+// Make the WebSocket server available to Express routes.
+app.set("wss", wss);
 
 server.listen(PORT, () => {
     console.log(`PatientPath backend running on port ${PORT}`);
