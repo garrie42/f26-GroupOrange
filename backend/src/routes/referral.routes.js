@@ -3,6 +3,8 @@ const express = require("express");
 const prisma = require("../lib/prisma");
 const requirePermission = require("../middleware/requirePermission");
 const { PERMISSIONS } = require("../auth/permissions");
+const { validateTransition } = require("../utils/referralStatus");
+const { broadcastReferralStatusChange } = require("../websocket");
 
 const router = express.Router();
 
@@ -46,6 +48,96 @@ router.post(
         return res.status(201).json({
             message: "Referral created successfully",
             referral
+        });
+    }
+);
+
+// Update a referral's status.
+router.patch(
+    "/:referralId/status",
+    requirePermission(PERMISSIONS.REFERRALS_UPDATE_STATUS),
+    async (req, res) => {
+        const { referralId } = req.params;
+        const { status } = req.body;
+
+        if (typeof status !== "string" || !status) {
+            return res.status(400).json({
+                error: "A new referral status is required"
+            });
+        }
+
+        const referral = await prisma.referral.findUnique({
+            where: { referralId }
+        });
+
+        if (!referral) {
+            return res.status(404).json({
+                error: "Referral not found"
+            });
+        }
+
+        const isAssociatedProvider =
+            referral.refProviderId === req.user.userId ||
+            referral.recProviderId === req.user.userId;
+
+        if (!isAssociatedProvider) {
+            return res.status(403).json({
+                error: "You cannot update this referral"
+            });
+        }
+
+        validateTransition(referral.status, status);
+
+        const updatedReferral = await prisma.$transaction(async (tx) => {
+            // Only update if the status is still what we validated.
+            const result = await tx.referral.updateMany({
+                where: {
+                    referralId,
+                    status: referral.status
+                },
+                data: {
+                    status
+                }
+            });
+
+            if (result.count !== 1) {
+                const error = new Error(
+                    "Referral status changed. Please try again."
+                );
+                error.status = 409;
+                throw error;
+            }
+
+            // Record the status change in the referral's history.
+            await tx.referralStatusHistory.create({
+                data: {
+                    referralId,
+                    changedBy: req.user.userId,
+                    oldStatus: referral.status,
+                    newStatus: status
+                }
+            });
+
+            return tx.referral.findUnique({
+                where: { referralId }
+            });
+        });
+
+        // Notify authorized WebSocket clients after the database update succeeds.
+        const wss = req.app.get("wss");
+
+        try {
+            await broadcastReferralStatusChange(
+                wss,
+                updatedReferral.referralId,
+                updatedReferral.status
+            );
+        } catch (error) {
+            console.error("Failed to broadcast referral status change:", error);
+        }
+        return res.status(200).json({
+            message: "Referral status updated successfully",
+            referral: updatedReferral
         });
     }
 );
