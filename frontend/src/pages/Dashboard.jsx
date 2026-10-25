@@ -1,7 +1,29 @@
+import { useState } from "react";
 import "../styles/design-system.css";
 import "./Dashboard.css";
+import ReferralHistory from "../components/ReferralHistory";
 
 export default function Dashboard() {
+  const [activeSection, setActiveSection] = useState("overview");
+
+  function navigateTo(sectionId) {
+    setActiveSection(sectionId);
+
+    document.getElementById(sectionId)?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  }
+
+  const navigation = [
+    { id: "overview", label: "Dashboard" },
+    { id: "referral-history", label: "Referral History" },
+    { id: "recent-referrals", label: "Referrals" },
+    { id: "patient-records", label: "Patient Records" },
+  ];
+
+  const sectionStyle = { scrollMarginTop: "24px" };
+
   return (
     <div className="dashboard-layout">
       {/* Sidebar */}
@@ -11,30 +33,59 @@ export default function Dashboard() {
           <span>Provider Portal</span>
         </div>
 
-        <nav className="dashboard-nav">
-          <a href="#/dashboard" className="dashboard-nav-item active">
-            Dashboard
-          </a>
-          <a href="#/dashboard" className="dashboard-nav-item">
-            Referrals
-          </a>
-          <a href="#/dashboard" className="dashboard-nav-item">
-            Patient Records
-          </a>
-          <a href="#/dashboard" className="dashboard-nav-item">
-            Messages
-          </a>
+        <nav className="dashboard-nav" aria-label="Dashboard sections">
+          {navigation.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`dashboard-nav-item ${
+                activeSection === item.id ? "active" : ""
+              }`}
+              aria-current={
+                activeSection === item.id ? "location" : undefined
+              }
+              onClick={() => navigateTo(item.id)}
+              style={{
+                font: "inherit",
+                textAlign: "left",
+                cursor: "pointer",
+                border: 0,
+                width: "100%",
+                ...(activeSection !== item.id
+                  ? { background: "transparent" }
+                  : {}),
+              }}
+            >
+              {item.label}
+            </button>
+          ))}
+
+          <button
+            type="button"
+            className="dashboard-nav-item"
+            disabled
+            style={{
+              font: "inherit",
+              textAlign: "left",
+              border: 0,
+              background: "transparent",
+              opacity: 0.5,
+              cursor: "not-allowed",
+              width: "100%",
+            }}
+          >
+            Messages — Coming Soon
+          </button>
         </nav>
 
         <div className="dashboard-sidebar-footer">
           <p>Provider Account</p>
-          <span>Sign Out</span>
+          <span>Development Session</span>
         </div>
       </aside>
 
       {/* Main dashboard area */}
       <div className="dashboard-content">
-        {/* Top Navigation */}
         <header className="dashboard-header">
           <div>
             <h1>Provider Dashboard</h1>
@@ -51,9 +102,10 @@ export default function Dashboard() {
         </header>
 
         <main className="dashboard-main">
-          {/* Overview */}
-          <section>
+          {/* Overview: sample totals until connected to the API */}
+          <section id="overview" style={sectionStyle}>
             <h2 className="dashboard-section-title">Overview</h2>
+            <p>Sample totals — not connected to live referral data.</p>
 
             <div className="dashboard-stats">
               <div className="dashboard-card stat-card">
@@ -82,17 +134,30 @@ export default function Dashboard() {
             </div>
           </section>
 
-          {/* Placeholder Widgets */}
+          {/* Live referral history */}
+          <div id="referral-history" style={sectionStyle}>
+            <ReferralHistory />
+          </div>
+
+          {/* Sample widgets */}
           <section className="dashboard-widgets">
-            <div className="dashboard-card widget-card">
+            <div
+              id="recent-referrals"
+              className="dashboard-card widget-card"
+              style={sectionStyle}
+            >
               <div className="widget-header">
                 <div>
                   <h2>Recent Referrals</h2>
-                  <p>Track recent patient referral activity.</p>
+                  <p>Sample referrals — see Referral History for live data.</p>
                 </div>
 
-                <button className="dashboard-link-button">
-                  View All
+                <button
+                  type="button"
+                  className="dashboard-link-button"
+                  onClick={() => navigateTo("referral-history")}
+                >
+                  View Live History
                 </button>
               </div>
 
@@ -102,7 +167,9 @@ export default function Dashboard() {
                     <strong>Referral #001</strong>
                     <span>Specialist referral</span>
                   </div>
-                  <span className="status-badge status-pending">Pending</span>
+                  <span className="status-badge status-pending">
+                    Pending
+                  </span>
                 </div>
 
                 <div className="placeholder-row">
@@ -127,16 +194,16 @@ export default function Dashboard() {
               </div>
             </div>
 
-            <div className="dashboard-card widget-card">
+            <div
+              id="patient-records"
+              className="dashboard-card widget-card"
+              style={sectionStyle}
+            >
               <div className="widget-header">
                 <div>
                   <h2>Patient Records</h2>
-                  <p>Recently shared patient documentation.</p>
+                  <p>Sample records — document access is not connected yet.</p>
                 </div>
-
-                <button className="dashboard-link-button">
-                  View All
-                </button>
               </div>
 
               <div className="placeholder-list">

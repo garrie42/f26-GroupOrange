@@ -7,23 +7,23 @@
     "start": "node src/server.js",
     "seed": "node prisma/seed.js",
     "check:rbac": "node scripts/check-rbac.js"
-    
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "description": "",
   "dependencies": {
-  "@prisma/adapter-pg": "^7.10.0",
-  "@prisma/client": "^7.10.0",
-  "bcryptjs": "^3.0.3",
-  "dotenv": "^17.4.2",
-  "express": "^5.2.1",
-  "multer": "^2.3.0",
-  "pg": "^8.23.0",
-  "prisma": "^7.10.0",
-  "speakeasy": "^2.0.0"
-},
+    "@prisma/adapter-pg": "^7.10.0",
+    "@prisma/client": "^7.10.0",
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "multer": "^2.3.0",
+    "pg": "^8.23.0",
+    "prisma": "^7.10.0",
+    "speakeasy": "^2.0.0",
+    "ws": "^8.22.0"
+  },
   "devDependencies": {
     "@types/node": "^26.5.0"
   }
