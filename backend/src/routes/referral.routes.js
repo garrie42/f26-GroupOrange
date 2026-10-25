@@ -8,6 +8,43 @@ const { broadcastReferralStatusChange } = require("../websocket");
 
 const router = express.Router();
 
+// List only referrals the current user is associated with.
+router.get(
+    "/",
+    requirePermission(PERMISSIONS.REFERRALS_READ),
+    async (req, res) => {
+        const referrals = await prisma.referral.findMany({
+            where: {
+                OR: [
+                    { refProviderId: req.user.userId },
+                    { recProviderId: req.user.userId },
+                    { patient: { is: { userId: req.user.userId } } }
+                ]
+            },
+            select: {
+                referralId: true,
+                status: true,
+                createdAt: true,
+                statusHistory: {
+                    orderBy: [
+                        { changedAt: "asc" },
+                        { historyId: "asc" }
+                    ],
+                    select: {
+                        historyId: true,
+                        oldStatus: true,
+                        newStatus: true,
+                        changedAt: true
+                    }
+                }
+            },
+            orderBy: { createdAt: "desc" }
+        });
+
+        return res.json({ referrals });
+    }
+);
+
 router.post(
     "/",
     requirePermission(PERMISSIONS.REFERRALS_CREATE),
@@ -45,6 +82,7 @@ router.post(
                 records: true
             }
         });
+
         return res.status(201).json({
             message: "Referral created successfully",
             referral
@@ -123,7 +161,7 @@ router.patch(
             });
         });
 
-        // Notify authorized WebSocket clients after the database update succeeds.
+        // Notify authorized clients after the database update succeeds.
         const wss = req.app.get("wss");
 
         try {
@@ -135,6 +173,7 @@ router.patch(
         } catch (error) {
             console.error("Failed to broadcast referral status change:", error);
         }
+
         return res.status(200).json({
             message: "Referral status updated successfully",
             referral: updatedReferral
