@@ -34,14 +34,18 @@ function setupWebSocket(server) {
 
     wss.on("connection", async (ws, request) => {
         try {
-            // Until real sessions or JWTs are available, only
-            // development authentication is supported.
+            // Development authentication is disabled in production.
             if (!devAuthEnabled) {
                 ws.close(1008, "Authentication unavailable");
                 return;
             }
 
-            const email = request.headers["x-dev-user"];
+            // Browser WebSocket clients cannot set custom headers.
+            // Accept the development account only after the guard above.
+            const url = new URL(request.url, "http://localhost");
+            const email =
+                request.headers["x-dev-user"] ||
+                url.searchParams.get("devUser");
 
             if (typeof email !== "string" || !email) {
                 ws.close(1008, "Authentication required");
@@ -65,8 +69,14 @@ function setupWebSocket(server) {
                 return;
             }
 
+            const authorizedReferralIds = await getAuthorizedReferralIds(user);
+
+            if (ws.readyState !== WebSocket.OPEN) {
+                return;
+            }
+
             ws.userId = user.userId;
-            ws.authorizedReferralIds = await getAuthorizedReferralIds(user);
+            ws.authorizedReferralIds = authorizedReferralIds;
 
             console.log("Authorized WebSocket client connected");
 
@@ -91,7 +101,6 @@ function setupWebSocket(server) {
 
     return wss;
 }
-
 
 async function broadcastReferralStatusChange(wss, referralId, newStatus) {
     if (!wss || !referralId || !newStatus) {
@@ -136,7 +145,6 @@ async function broadcastReferralStatusChange(wss, referralId, newStatus) {
 
     return sentCount;
 }
-
 
 module.exports = {
     setupWebSocket,
