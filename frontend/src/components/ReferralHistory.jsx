@@ -1,16 +1,30 @@
 import { useEffect, useState } from "react";
 import StatusBadge from "./StatusBadge";
 import StatusTimeline from "./StatusTimeline";
+import { apiFetch, getCurrentUserEmail } from "../api/client";
+import { NEXT_STATUS, updateReferralStatus } from "../api/referrals";
+
+// "IN_REVIEW" -> "In Review"
+function statusLabel(status) {
+  return status
+    .toLowerCase()
+    .split("_")
+    .map((word) => word[0].toUpperCase() + word.slice(1))
+    .join(" ");
+}
 
 export default function ReferralHistory() {
-  const [email, setEmail] = useState("test.provider@patientpath.dev");
+  // Whoever signed in to this tab (see api/client.js).
+  const email = getCurrentUserEmail();
   const [referrals, setReferrals] = useState([]);
   const [connection, setConnection] = useState("Connecting");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [updatingId, setUpdatingId] = useState(null);
+  const [updateError, setUpdateError] = useState("");
 
   useEffect(() => {
-    if (!import.meta.env.DEV) return;
+    if (!import.meta.env.DEV || !email) return;
 
     let stopped = false;
     let socket;
@@ -27,16 +41,9 @@ export default function ReferralHistory() {
       const requestId = ++latestRequest;
 
       try {
-        const response = await fetch("/api/referrals", {
-          headers: { "x-dev-user": email },
+        const data = await apiFetch("/api/referrals", {
           signal: controller.signal,
         });
-
-        if (!response.ok) {
-          throw new Error(`Could not load referrals (${response.status}).`);
-        }
-
-        const data = await response.json();
 
         if (!Array.isArray(data.referrals)) {
           throw new Error("The server returned an invalid referral list.");
@@ -113,24 +120,45 @@ export default function ReferralHistory() {
     };
   }, [email]);
 
+  async function advanceStatus(referral) {
+    const nextStatus = NEXT_STATUS[referral.status];
+    if (!nextStatus) return;
+
+    setUpdatingId(referral.referralId);
+    setUpdateError("");
+
+    try {
+      const updated = await updateReferralStatus(referral.referralId, nextStatus);
+      // Show the new status right away in this tab. The WebSocket broadcast
+      // then reloads the full history here and in every other signed-in tab.
+      setReferrals((current) =>
+        current.map((r) =>
+          r.referralId === updated.referralId ? { ...r, status: updated.status } : r
+        )
+      );
+    } catch (err) {
+      setUpdateError(err.message);
+    } finally {
+      setUpdatingId(null);
+    }
+  }
+
   if (!import.meta.env.DEV) {
     return <p>Live referral testing is available in development mode.</p>;
+  }
+
+  if (!email) {
+    return <p>Sign in to see your referrals.</p>;
   }
 
   return (
     <section aria-label="Referral status history">
       <h2>Referral Status History</h2>
 
-      <label>
-        Development test account:{" "}
-        <select value={email} onChange={(event) => setEmail(event.target.value)}>
-          <option value="test.provider@patientpath.dev">Test Provider</option>
-          <option value="test.specialist@patientpath.dev">Test Specialist</option>
-        </select>
-      </label>
-
+      <p>Signed in as {email}</p>
       <p role="status">Live updates: {connection}</p>
       {error && <p role="alert">{error}</p>}
+      {updateError && <p role="alert">{updateError}</p>}
 
       {loading ? (
         <p>Loading referrals…</p>
@@ -140,19 +168,36 @@ export default function ReferralHistory() {
             <p>No referrals to display.</p>
           )}
 
-          {referrals.map((referral) => (
-            <article key={referral.referralId}>
-              <h3>Referral {referral.referralId}</h3>
-              <StatusBadge status={referral.status} />
-              <StatusTimeline
-                history={(referral.statusHistory ?? []).map((event) => ({
-                  id: event.historyId,
-                  status: event.newStatus,
-                  changedAt: event.changedAt,
-                }))}
-              />
-            </article>
-          ))}
+          {referrals.map((referral) => {
+            const nextStatus = NEXT_STATUS[referral.status];
+            const updating = updatingId === referral.referralId;
+
+            return (
+              <article key={referral.referralId}>
+                <h3>Referral {referral.referralId}</h3>
+                <StatusBadge status={referral.status} />
+
+                {nextStatus && (
+                  <button
+                    type="button"
+                    disabled={updatingId !== null}
+                    onClick={() => advanceStatus(referral)}
+                    style={{ marginLeft: "0.75rem" }}
+                  >
+                    {updating ? "Updating…" : `Move to ${statusLabel(nextStatus)}`}
+                  </button>
+                )}
+
+                <StatusTimeline
+                  history={(referral.statusHistory ?? []).map((event) => ({
+                    id: event.historyId,
+                    status: event.newStatus,
+                    changedAt: event.changedAt,
+                  }))}
+                />
+              </article>
+            );
+          })}
         </>
       )}
     </section>
