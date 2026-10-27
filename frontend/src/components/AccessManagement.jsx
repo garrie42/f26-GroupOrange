@@ -147,19 +147,20 @@ export default function AccessManagement() {
             access to your records.
           </p>
         </div>
-
-        <button
-          type="button"
-          className="access-grant-button"
-          disabled={loading || !!loadError}
-          onClick={() => {
-            setMessage("");
-            setModalError("");
-            setIsGrantOpen(true);
-          }}
-        >
-          + Grant Access
-        </button>
+        {!loadError && (
+          <button
+            type="button"
+            className="access-grant-button"
+            disabled={loading}
+            onClick={() => {
+              setMessage("");
+              setModalError("");
+              setIsGrantOpen(true);
+            }}
+          >
+            + Grant Access
+          </button>
+        )}
       </div>
 
       {message && (
@@ -169,13 +170,12 @@ export default function AccessManagement() {
       )}
 
       {loadError && (
-        <p className="access-message" role="alert">
+        <p className="access-error" role="alert">
           {loadError}
         </p>
       )}
 
-      <h3>Providers With Access</h3>
-
+      {!loadError && <h3>Providers With Access</h3>}
       {loading ? (
         <p>Loading access records…</p>
       ) : !loadError && consents.length === 0 ? (
@@ -264,7 +264,7 @@ export default function AccessManagement() {
             </p>
           )}
 
-          {modalError && <p role="alert">{modalError}</p>}
+          {modalError && <p className="access-error" role="alert">{modalError}</p>}
 
           <div className="access-modal-actions">
             <button type="button" onClick={closeGrant} disabled={saving}>
@@ -293,7 +293,7 @@ export default function AccessManagement() {
           access again later if you change your mind.
         </p>
 
-        {modalError && <p role="alert">{modalError}</p>}
+        {modalError && <p className="access-error" role="alert">{modalError}</p>}
 
         <div className="access-modal-actions">
           <button type="button" onClick={closeRevoke} disabled={saving}>
