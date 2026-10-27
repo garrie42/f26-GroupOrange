@@ -43,6 +43,10 @@ function encryptFile(fileBuffer) {
     };
 }
 
-module.exports = {
-    encryptFile
-};
+function decryptFile(data, metadata) {
+    const decipher = crypto.createDecipheriv(ALGORITHM, getEncryptionKey(), Buffer.from(metadata.iv, "hex"));
+    decipher.setAuthTag(Buffer.from(metadata.authTag, "hex"));
+    return Buffer.concat([decipher.update(data), decipher.final()]);
+}
+
+module.exports = { encryptFile, decryptFile };

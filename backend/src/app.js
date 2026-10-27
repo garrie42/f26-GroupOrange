@@ -14,6 +14,8 @@ const uploadRoutes = require("./routes/upload.routes");
 const meRoutes = require("./routes/me.routes");
 
 const referralRoutes = require("./routes/referral.routes");
+const accessRoutes = require("./routes/access.routes");
+const consentRoutes = require("./routes/consent.routes");
 
 const app = express();
 
@@ -33,6 +35,17 @@ app.use("/api/upload", uploadRoutes);
 app.use("/api/me", meRoutes);
 
 app.use("/api/referrals", referralRoutes);
+app.use("/api/access", accessRoutes);
+app.use("/api/consents", consentRoutes);
+
+// Avoid sending database or AWS error details (which may contain secrets).
+app.use(["/api/access", "/api/consents"], (error, req, res, next) => {
+    if (res.headersSent) return next(error);
+    if (!error.expose) console.warn("Access request failed unexpectedly.");
+    res.status(error.expose ? error.status : 500).json({
+        error: error.expose ? error.message : "Access request failed. Please try again."
+    });
+});
 
 app.use(errorHandler);
 

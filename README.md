@@ -2,6 +2,9 @@
 
 Team Orange Fall 2026 PatientPath
 
+Scoped access endpoints, local demo instructions, and AWS deployment details:
+[Grant and revoke record access](docs/scoped-access.md).
+
 ## Members
 
 - Kaitlyn Molaison — kmola002@odu.edu — KaitlynMolaison
