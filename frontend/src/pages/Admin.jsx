@@ -1,46 +1,65 @@
+import { useEffect, useState } from "react";
+import { apiFetch } from "../api/client";
 
-import { useState } from "react";
+// How often to re-check for new alerts. The automation job runs on its own
+// schedule; polling lets a STALE -> ESCALATED change appear without a refresh.
+const REFRESH_MS = 15000;
 
-// Demo data until the referral alerts API is available.
-const mockReferrals = [
-  {
-    id: "REF-001",
-    status: "PENDING",
-    provider: "Dr. Smith",
-    hoursInactive: 50,
-  },
-  {
-    id: "REF-002",
-    status: "IN_REVIEW",
-    provider: "Dr. Johnson",
-    hoursInactive: 76,
-  },
-  {
-    id: "REF-003",
-    status: "PENDING",
-    provider: "Dr. Williams",
-    hoursInactive: 80,
-  },
-  {
-    id: "REF-004",
-    status: "IN_REVIEW",
-    provider: "Dr. Davis",
-    hoursInactive: 55,
-  },
-];
+// Highest alert wins: a referral with both STALE and ESCALATED is ESCALATED.
+function getAlertLevel(alerts) {
+  return alerts.some((a) => a.alertType === "ESCALATED") ? "ESCALATED" : "STALE";
+}
 
-function getAlertLevel(hours) {
-  if (hours >= 72) return "ESCALATED";
-  if (hours >= 48) return "STALE";
-  return "ACTIVE";
+// Real timestamps, so this stays correct with the compressed demo timer too.
+function formatInactive(lastActivityAt, now) {
+  const minutes = Math.max(0, Math.floor((now - new Date(lastActivityAt)) / 60000));
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  return `${hours} ${hours === 1 ? "hour" : "hours"}`;
 }
 
 export default function Admin() {
   const [filter, setFilter] = useState("ALL");
+  const [flagged, setFlagged] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [lastUpdated, setLastUpdated] = useState(null);
 
-  const referrals = mockReferrals.map((referral) => ({
-    ...referral,
-    alertLevel: getAlertLevel(referral.hoursInactive),
+  useEffect(() => {
+    let stopped = false;
+
+    async function loadAlerts() {
+      try {
+        const data = await apiFetch("/api/referrals/alerts");
+        if (stopped) return;
+        setFlagged(data.referrals);
+        setError("");
+        setLastUpdated(new Date());
+      } catch (err) {
+        if (!stopped) setError(err.message);
+      } finally {
+        if (!stopped) setLoading(false);
+      }
+    }
+
+    loadAlerts();
+    const timer = setInterval(loadAlerts, REFRESH_MS);
+    return () => {
+      stopped = true;
+      clearInterval(timer);
+    };
+  }, []);
+
+  const now = lastUpdated ?? new Date();
+
+  const referrals = flagged.map((referral) => ({
+    id: referral.referralId,
+    shortId: referral.referralId.slice(0, 8),
+    status: referral.status,
+    patient: referral.patient.firstName,
+    provider: referral.recProvider.name,
+    inactive: formatInactive(referral.lastActivityAt, now),
+    alertLevel: getAlertLevel(referral.alerts),
   }));
 
   const staleCount = referrals.filter(
@@ -76,6 +95,12 @@ export default function Admin() {
       <p style={{ color: "#64748b" }}>
         Referral Monitoring Dashboard
       </p>
+
+      {error && (
+        <p style={{ color: "#dc2626" }}>
+          {error}
+        </p>
+      )}
 
       <div style={{
         display: "flex",
@@ -138,7 +163,7 @@ export default function Admin() {
         }}>
           <thead>
             <tr style={{ background: "#f1f5f9" }}>
-              {["Referral ID", "Status", "Receiving Provider",
+              {["Referral ID", "Patient", "Status", "Receiving Provider",
                 "Inactive Time", "Alert Level"].map((heading) => (
                 <th key={heading} style={{ padding: "14px" }}>
                   {heading}
@@ -159,8 +184,11 @@ export default function Admin() {
                       : "white",
                 }}
               >
+                <td style={{ padding: "14px" }} title={referral.id}>
+                  {referral.shortId}
+                </td>
                 <td style={{ padding: "14px" }}>
-                  {referral.id}
+                  {referral.patient}
                 </td>
                 <td style={{ padding: "14px" }}>
                   {referral.status.replace("_", " ")}
@@ -169,7 +197,7 @@ export default function Admin() {
                   {referral.provider}
                 </td>
                 <td style={{ padding: "14px" }}>
-                  {referral.hoursInactive} hours
+                  {referral.inactive}
                 </td>
                 <td style={{ padding: "14px" }}>
                   <span style={{
@@ -193,16 +221,25 @@ export default function Admin() {
           </tbody>
         </table>
 
-        {filteredReferrals.length === 0 && (
+        {!loading && filteredReferrals.length === 0 && (
           <p style={{ padding: "20px", textAlign: "center" }}>
-            No referrals match this filter.
+            {referrals.length === 0
+              ? "No flagged referrals right now."
+              : "No referrals match this filter."}
+          </p>
+        )}
+
+        {loading && (
+          <p style={{ padding: "20px", textAlign: "center" }}>
+            Loading flagged referrals...
           </p>
         )}
       </section>
 
       <p style={{ color: "#64748b", marginTop: "16px", fontSize: "13px" }}>
-        Demo mode: displaying sample referral data.
-        Live API integration pending.
+        {lastUpdated
+          ? `Last updated ${lastUpdated.toLocaleTimeString()} · refreshes every ${REFRESH_MS / 1000} seconds`
+          : "Connecting..."}
       </p>
     </main>
   );

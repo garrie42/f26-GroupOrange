@@ -70,10 +70,12 @@ async function seedRbac() {
 // ---------------------------------------------------------------------------
 
 const DEV_ORG_ID = "00000000-0000-4000-8000-000000000001";
+const SPECIALIST_ORG_ID = "00000000-0000-4000-8000-000000000002";
 const DEV_PASSWORD = "DevPassword123!";
 
 const DEV_USERS = [
     { email: "test.provider@patientpath.dev", name: "Test Provider", role: ROLES.PROVIDER },
+    { email: "test.specialist@patientpath.dev", name: "Test Specialist", role: ROLES.PROVIDER, orgId: SPECIALIST_ORG_ID },
     { email: "test.adminstaff@patientpath.dev", name: "Test Admin Staff", role: ROLES.ADMIN_STAFF },
     { email: "test.patient@patientpath.dev", name: "Test Patient", role: ROLES.PATIENT },
     { email: "test.sysadmin@patientpath.dev", name: "Test System Admin", role: ROLES.SYSTEM_ADMIN }
@@ -84,6 +86,13 @@ async function seedDevData() {
         where: { orgId: DEV_ORG_ID },
         update: {},
         create: { orgId: DEV_ORG_ID, name: "PatientPath Dev Clinic", type: "Private Practice" }
+    });
+
+    // NEW: the specialist's clinic, so demo referrals go practice-to-practice.
+    await prisma.organization.upsert({
+        where: { orgId: SPECIALIST_ORG_ID },
+        update: {},
+        create: { orgId: SPECIALIST_ORG_ID, name: "Bayside Cardiology", type: "Specialty Clinic" }
     });
 
     const passwordHash = await bcrypt.hash(DEV_PASSWORD, 12);
@@ -98,7 +107,7 @@ async function seedDevData() {
                 email: devUser.email,
                 name: devUser.name,
                 passwordHash,
-                orgId: org.orgId,
+                orgId: devUser.orgId ?? org.orgId, // CHANGED: specialist uses its own org
                 roleId: role.roleId
             }
         });

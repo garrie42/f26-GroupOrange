@@ -37,6 +37,7 @@ const PERMISSIONS = Object.freeze({
     REFERRALS_CREATE: "referrals:create",
     REFERRALS_READ: "referrals:read",
     REFERRALS_UPDATE_STATUS: "referrals:update_status",
+    REFERRALS_MONITOR: "referrals:monitor",
     CONSENT_GRANT: "consent:grant",
     CONSENT_REVOKE: "consent:revoke",
     ACCESS_GRANT: "access:grant",
@@ -62,7 +63,8 @@ const ROLE_PERMISSIONS = Object.freeze({
     ADMIN_STAFF: [
         P.RECORDS_READ_METADATA,
         P.REFERRALS_READ,
-        P.REFERRALS_UPDATE_STATUS
+        P.REFERRALS_UPDATE_STATUS,
+        P.REFERRALS_MONITOR
     ],
     PATIENT: [
         P.RECORDS_READ,          // OWN ONLY
