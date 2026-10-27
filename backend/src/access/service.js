@@ -1,6 +1,7 @@
 const { randomUUID } = require("node:crypto");
 const { readConfig, createTokens, hashToken, uuid, fail } = require("./tokens");
 const { createStorage } = require("./storage");
+const { logAuditEvent } = require("../utils/auditLog");
 
 function publicGrant(g) {
     return { grantId: g.grantId, referralId: g.referralId, recipientId: g.recipientId,
@@ -10,9 +11,6 @@ function publicGrant(g) {
 }
 
 function createAccessService({ prisma, config = readConfig(), tokens = createTokens(config), storage = createStorage(config) }) {
-    const audit = (tx, actor, actionType, resourceId, ipAddress) => tx.auditLog.create({
-        data: { userId: actor.userId, actionType, resourceId, ipAddress }
-    });
     // Serialize changes to one referral, including patient consent withdrawal.
     async function referralForUpdate(tx, referralId) {
         await tx.$queryRaw`SELECT referral_id FROM referrals WHERE referral_id = ${referralId}::uuid FOR UPDATE`;
@@ -25,7 +23,7 @@ function createAccessService({ prisma, config = readConfig(), tokens = createTok
         for (const grant of grants) {
             await tx.accessGrant.update({ where: { grantId: grant.grantId },
                 data: { status: "REVOKED", revokedAt: new Date(), tokenHash: null } });
-            await audit(tx, actor, "ACCESS_REVOKE", grant.grantId, ip);
+            await logAuditEvent(tx, actor, "ACCESS_REVOKE", grant.grantId, ip);
         }
     }
     async function revokeAws(grant) {
@@ -81,7 +79,7 @@ function createAccessService({ prisma, config = readConfig(), tokens = createTok
                 const saved = await tx.accessGrant.create({ data: { ...grant,
                     tokenHash: credentials.token ? hashToken(credentials.token) : null,
                     records: { create: grant.records } }, include: { records: true } });
-                await audit(tx, actor, "ACCESS_GRANT", grantId, ip);
+                await logAuditEvent(tx, actor, "ACCESS_GRANT", grantId, ip);
                 return { grant: publicGrant(saved), credentials,
                     ...(config.backend === "aws" ? { bucket: grant.bucket, region: config.region, objects: grant.records } : {}) };
             }, { timeout: 25000 });
@@ -123,7 +121,7 @@ function createAccessService({ prisma, config = readConfig(), tokens = createTok
         const scope = await check();
         const data = await storage.readLocal(scope.storageKey);
         await check();
-        await audit(prisma, actor, "RECORD_ACCESS", recordId, ip);
+        await logAuditEvent(prisma, actor, "RECORD_ACCESS", recordId, ip);
         return data;
     }
 
@@ -135,7 +133,7 @@ function createAccessService({ prisma, config = readConfig(), tokens = createTok
             const existing = await tx.consent.findFirst({ where: { referralId, grantedBy: actor.userId, isActive: true, revokedAt: null } });
             if (existing) return existing;
             const consent = await tx.consent.create({ data: { referralId, patientId: referral.patientId, grantedBy: actor.userId } });
-            await audit(tx, actor, "CONSENT_GRANT", consent.consentId, ip);
+            await logAuditEvent(tx, actor, "CONSENT_GRANT", consent.consentId, ip);
             return consent;
         });
     }
@@ -148,7 +146,7 @@ function createAccessService({ prisma, config = readConfig(), tokens = createTok
             const referral = await referralForUpdate(tx, found.referralId);
             if (referral.patient.userId !== actor.userId) throw fail(403, "You may revoke only your own consent.");
             const changed = await tx.consent.updateMany({ where: { consentId, isActive: true }, data: { isActive: false, revokedAt: new Date() } });
-            if (changed.count) await audit(tx, actor, "CONSENT_REVOKE", consentId, ip);
+            if (changed.count) await logAuditEvent(tx, actor, "CONSENT_REVOKE", consentId, ip);
             await markRevoked(tx, actor, { consentId }, ip);
             return tx.consent.findUnique({ where: { consentId } });
         });
