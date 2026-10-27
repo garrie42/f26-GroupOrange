@@ -8,30 +8,29 @@ import Admin from "./pages/Admin";
 import ComponentDemo from "./pages/ComponentDemo";
 import Upload from "./pages/Upload";
 import NewReferral from "./pages/NewReferral";
+import { apiFetch, setCurrentUserEmail, clearCurrentUser } from "./api/client";
 
 function App() {
   const [user, setUser] = useState(null);
 
+  // Called by Login after MFA succeeds (with the email), and on page load
+  // (without one) to restore whoever is signed in to this tab.
   async function loadUser(email) {
+    if (email) {
+      setCurrentUserEmail(email);
+    }
+
     try {
-      const response = await fetch("/api/me", {
-        headers: email
-          ? {
-              "x-dev-user": email,
-            }
-          : {},
-      });
-
-      if (!response.ok) {
-        setUser(null);
-        return;
-      }
-
-      const data = await response.json();
+      const data = await apiFetch("/api/me");
       setUser(data.user);
     } catch {
       setUser(null);
     }
+  }
+
+  function signOut() {
+    clearCurrentUser();
+    setUser(null);
   }
 
   useEffect(() => {
@@ -43,12 +42,16 @@ function App() {
 
   return (
     <HashRouter>
-      <nav style={{ display: "flex", gap: "1rem", padding: "1rem" }}>
+      <nav style={{ display: "flex", gap: "1rem", padding: "1rem", alignItems: "center" }}>
         <Link to="/">Login</Link>
         <Link to="/dashboard">Dashboard</Link>
         <Link to="/portal">Portal</Link>
 
-        {hasPermission("users:manage") && (
+        {hasPermission("referrals:create") && (
+          <Link to="/referrals/new">New Referral</Link>
+        )}
+
+        {hasPermission("referrals:monitor") && (
           <Link to="/admin">Admin</Link>
         )}
 
@@ -56,6 +59,17 @@ function App() {
 
         {hasPermission("records:upload") && (
           <Link to="/upload">Upload</Link>
+        )}
+
+        {user && (
+          <span style={{ marginLeft: "auto", display: "flex", gap: "0.75rem", alignItems: "center" }}>
+            <span>
+              {user.name} ({user.role})
+            </span>
+            <button type="button" onClick={signOut}>
+              Sign out
+            </button>
+          </span>
         )}
       </nav>
 

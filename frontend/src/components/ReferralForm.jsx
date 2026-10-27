@@ -156,7 +156,6 @@ export default function ReferralForm() {
   const missing = [];
   if (!patientId) missing.push("a patient");
   if (!recProviderId) missing.push("a specialist");
-  if (selectedRecordIds.length === 0) missing.push("at least one record");
   const isComplete = missing.length === 0;
 
   const selectedPatient = patients.find((p) => p.patientId === patientId);
@@ -171,9 +170,11 @@ export default function ReferralForm() {
       <div className="referral-success">
         <p className="referral-success-title">Referral sent</p>
         <p className="referral-hint">
-          {selectedPatient.firstName} was referred to {selectedProvider.name} with{" "}
-          {selectedRecords.length} {selectedRecords.length === 1 ? "record" : "records"}.
-          Status: {formatStatus(createdReferral.status)}.
+          {selectedPatient.firstName} was referred to {selectedProvider.name}
+          {selectedRecords.length > 0
+            ? ` with ${selectedRecords.length} ${selectedRecords.length === 1 ? "record" : "records"}`
+            : ""}
+          . Status: {formatStatus(createdReferral.status)}.
         </p>
         <Button onClick={startOver}>Create another referral</Button>
       </div>
@@ -242,7 +243,7 @@ export default function ReferralForm() {
         )}
         {recordsError && <p className="referral-error">{recordsError}</p>}
         {patientId && !recordsLoading && !recordsError && records.length === 0 && (
-          <p className="referral-hint">No records on file for this patient.</p>
+          <p className="referral-hint">No records on file yet. You can attach records after the referral is created.</p>
         )}
 
         {!recordsLoading &&
@@ -259,9 +260,11 @@ export default function ReferralForm() {
       </fieldset>
 
       <p className={`referral-status ${isComplete ? "referral-status--complete" : ""}`}>
-        {isComplete
-          ? `Package complete: ${selectedRecordIds.length} of ${records.length} records selected.`
-          : `Still needed: ${missing.join(", ")}.`}
+        {!isComplete
+          ? `Still needed: ${missing.join(", ")}.`
+          : selectedRecordIds.length > 0
+            ? `Package complete: ${selectedRecordIds.length} of ${records.length} records selected.`
+            : "Ready to send. Records can be attached after the referral is created."}
       </p>
 
       <div className="referral-actions">

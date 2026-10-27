@@ -45,6 +45,75 @@ router.get(
     }
 );
 
+// Patients and receiving providers for the new-referral form.
+router.get(
+    "/form-options",
+    requirePermission(PERMISSIONS.REFERRALS_CREATE),
+    async (req, res) => {
+        const [patients, providers] = await Promise.all([
+            prisma.patient.findMany({
+                select: { patientId: true, firstName: true, dob: true },
+                orderBy: { firstName: "asc" }
+            }),
+            prisma.user.findMany({
+                where: {
+                    role: { is: { roleName: "PROVIDER" } },
+                    userId: { not: req.user.userId }
+                },
+                select: {
+                    userId: true,
+                    name: true,
+                    organization: { select: { name: true, type: true } }
+                },
+                orderBy: { name: "asc" }
+            })
+        ]);
+
+        return res.json({ patients, providers });
+    }
+);
+
+// Referrals flagged by the automation job (#65) that still need attention.
+router.get(
+    "/alerts",
+    requirePermission(PERMISSIONS.REFERRALS_MONITOR),
+    async (req, res) => {
+        const flagged = await prisma.referral.findMany({
+            where: {
+                status: { in: ["PENDING", "IN_REVIEW"] },
+                alerts: { some: {} }
+            },
+            select: {
+                referralId: true,
+                status: true,
+                createdAt: true,
+                lastActivityAt: true,
+                patient: { select: { firstName: true } },
+                refProvider: { select: { name: true } },
+                recProvider: { select: { name: true } },
+                alerts: {
+                    select: { alertType: true, firedAt: true },
+                    orderBy: { firedAt: "asc" }
+                }
+            },
+            orderBy: { lastActivityAt: "asc" }
+        });
+
+        // An alert is still current only if nothing happened after it fired
+        // (see the ReferralAlert comment in schema.prisma).
+        const referrals = flagged
+            .map((referral) => ({
+                ...referral,
+                alerts: referral.alerts.filter(
+                    (alert) => alert.firedAt >= referral.lastActivityAt
+                )
+            }))
+            .filter((referral) => referral.alerts.length > 0);
+
+        return res.json({ referrals });
+    }
+);
+
 router.post(
     "/",
     requirePermission(PERMISSIONS.REFERRALS_CREATE),
