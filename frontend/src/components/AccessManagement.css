@@ -1,0 +1,127 @@
+
+.access-management {
+  max-width: 1000px;
+  margin: 32px auto;
+  padding: 24px;
+  font-family: Arial, sans-serif;
+}
+
+.access-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.access-header h2 {
+  margin-bottom: 8px;
+}
+
+.access-header p,
+.access-card p {
+  color: #64748b;
+}
+
+.access-grant-button {
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 11px 18px;
+  cursor: pointer;
+}
+
+.access-grant-button:hover {
+  background: #1d4ed8;
+}
+
+.access-grant-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.access-demo-notice {
+  padding: 12px;
+  background: #eff6ff;
+  border-radius: 6px;
+  color: #1e40af;
+  margin-bottom: 20px;
+}
+
+.access-message {
+  color: #166534;
+  margin: 12px 0;
+}
+
+.access-list {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.access-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: white;
+}
+
+.access-card h4 {
+  margin: 0 0 8px;
+}
+
+.access-card p {
+  margin: 5px 0;
+  overflow-wrap: anywhere;
+}
+
+.access-status {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.access-status.active {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.access-status.revoked {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.access-select {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  margin: 10px 0 20px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+}
+
+.access-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.access-modal-actions button {
+  padding: 10px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  .access-header,
+  .access-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
