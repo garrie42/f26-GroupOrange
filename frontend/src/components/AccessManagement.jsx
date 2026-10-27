@@ -1,86 +1,141 @@
-
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Modal from "./Modal";
+import { getConsentOverview, grantConsent, revokeConsent } from "../api/consents";
 import "./AccessManagement.css";
 
-// Temporary demonstration data until consent API endpoints are ready.
-// These entries do not represent actual database permissions.
-const demoReferrals = [
-  {
-    referralId: "demo-referral-001",
-    provider: "Dr. Sarah Mitchell",
-    organization: "PatientPath Dev Clinic",
-    status: "PENDING",
-  },
-  {
-    referralId: "demo-referral-002",
-    provider: "Dr. James Carter",
-    organization: "Demo Specialty Clinic",
-    status: "IN_REVIEW",
-  },
-  {
-    referralId: "demo-referral-003",
-    provider: "Dr. Emily Chen",
-    organization: "Demo Medical Center",
-    status: "PENDING",
-  },
-];
+// "IN_REVIEW" -> "In Review"
+function statusLabel(status) {
+  return status
+    .toLowerCase()
+    .split("_")
+    .map((word) => word[0].toUpperCase() + word.slice(1))
+    .join(" ");
+}
 
-const initialConsents = [
-  {
-    consentId: "demo-consent-001",
-    referralId: "demo-referral-001",
-    isActive: true,
-    grantedAt: "2026-10-20T14:00:00",
-  },
-];
+function formatDate(isoString) {
+  return new Date(isoString).toLocaleDateString();
+}
+
+function providerLabel(referral) {
+  if (!referral) return "Unknown provider";
+  return `${referral.recProvider.name} — ${referral.recProvider.organization.name}`;
+}
+
+const revokeButtonStyle = {
+  marginTop: "8px",
+  padding: "6px 12px",
+  borderRadius: "6px",
+  border: "1px solid #dc2626",
+  background: "white",
+  color: "#b91c1c",
+  cursor: "pointer",
+};
 
 export default function AccessManagement() {
-  const [consents, setConsents] = useState(initialConsents);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedReferral, setSelectedReferral] = useState("");
+  const [referrals, setReferrals] = useState([]);
+  const [consents, setConsents] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [message, setMessage] = useState("");
 
-  const availableReferrals = demoReferrals.filter(
+  // Grant modal (#43)
+  const [isGrantOpen, setIsGrantOpen] = useState(false);
+  const [selectedReferral, setSelectedReferral] = useState("");
+
+  // Revoke confirmation (#44): the consent being revoked, or null
+  const [revokeTarget, setRevokeTarget] = useState(null);
+
+  const [saving, setSaving] = useState(false);
+  const [modalError, setModalError] = useState("");
+
+  async function load() {
+    try {
+      const data = await getConsentOverview();
+      setReferrals(data.referrals);
+      setConsents(data.consents);
+      setLoadError("");
+    } catch (err) {
+      setLoadError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  const referralById = Object.fromEntries(
+    referrals.map((referral) => [referral.referralId, referral])
+  );
+
+  // Referrals that don't already have active consent can be granted.
+  const availableReferrals = referrals.filter(
     (referral) =>
       !consents.some(
-        (consent) =>
-          consent.referralId === referral.referralId &&
-          consent.isActive
+        (consent) => consent.referralId === referral.referralId && consent.isActive
       )
   );
 
-  function handleGrantAccess(event) {
+  function closeGrant() {
+    setIsGrantOpen(false);
+    setSelectedReferral("");
+    setModalError("");
+  }
+
+  function closeRevoke() {
+    setRevokeTarget(null);
+    setModalError("");
+  }
+
+  async function handleGrantAccess(event) {
     event.preventDefault();
 
     if (!selectedReferral) {
-      setMessage("Please select a referral.");
+      setModalError("Please select a referral.");
       return;
     }
 
-    if (
-      consents.some(
-        (consent) =>
-          consent.referralId === selectedReferral &&
-          consent.isActive
-      )
-    ) {
-      setMessage("Access has already been granted for this referral.");
-      return;
+    setSaving(true);
+    setModalError("");
+
+    try {
+      await grantConsent(selectedReferral);
+      const referral = referralById[selectedReferral];
+      closeGrant();
+      setMessage(`Access granted to ${providerLabel(referral)}.`);
+      await load();
+    } catch (err) {
+      setModalError(err.message);
+    } finally {
+      setSaving(false);
     }
-
-    const newConsent = {
-      consentId: `demo-consent-${Date.now()}`,
-      referralId: selectedReferral,
-      isActive: true,
-      grantedAt: new Date().toISOString(),
-    };
-
-    setConsents((previous) => [...previous, newConsent]);
-    setMessage("Demo access granted successfully.");
-    setSelectedReferral("");
-    setIsModalOpen(false);
   }
+
+  async function handleRevokeAccess() {
+    if (!revokeTarget) return;
+
+    setSaving(true);
+    setModalError("");
+
+    try {
+      const result = await revokeConsent(revokeTarget.consentId);
+      const referral = referralById[revokeTarget.referralId];
+      closeRevoke();
+      setMessage(
+        result.awsPendingPropagation
+          ? `Access revoked for ${providerLabel(referral)}. Cloud storage access may take a few seconds to end.`
+          : `Access revoked for ${providerLabel(referral)}.`
+      );
+      await load();
+    } catch (err) {
+      setModalError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const revokeReferral = revokeTarget ? referralById[revokeTarget.referralId] : null;
 
   return (
     <section className="access-management">
@@ -96,19 +151,16 @@ export default function AccessManagement() {
         <button
           type="button"
           className="access-grant-button"
+          disabled={loading || !!loadError}
           onClick={() => {
             setMessage("");
-            setIsModalOpen(true);
+            setModalError("");
+            setIsGrantOpen(true);
           }}
         >
           + Grant Access
         </button>
       </div>
-
-      <p className="access-demo-notice">
-        Demo mode — changes are temporary and are not saved
-        to the database.
-      </p>
 
       {message && (
         <p className="access-message" role="status">
@@ -116,36 +168,49 @@ export default function AccessManagement() {
         </p>
       )}
 
+      {loadError && (
+        <p className="access-message" role="alert">
+          {loadError}
+        </p>
+      )}
+
       <h3>Providers With Access</h3>
 
-      {consents.length === 0 ? (
-        <p>No access records found.</p>
+      {loading ? (
+        <p>Loading access records…</p>
+      ) : !loadError && consents.length === 0 ? (
+        <p>You haven't granted any providers access yet.</p>
       ) : (
         <div className="access-list">
           {consents.map((consent) => {
-            const referral = demoReferrals.find(
-              (item) => item.referralId === consent.referralId
-            );
+            const referral = referralById[consent.referralId];
 
             return (
               <div className="access-card" key={consent.consentId}>
                 <div>
-                  <h4>
-                    {referral?.provider ?? "Unknown Provider"}
-                  </h4>
+                  <h4>{referral?.recProvider.name ?? "Unknown provider"}</h4>
                   <p>
-                    {referral?.organization ??
-                      "Unknown Organization"}
+                    {referral
+                      ? `${referral.recProvider.organization.name} (${referral.recProvider.organization.type})`
+                      : "Unknown organization"}
                   </p>
-                  <p>
-                    Referral: {consent.referralId}
-                  </p>
-                  <p>
-                    Granted:{" "}
-                    {new Date(
-                      consent.grantedAt
-                    ).toLocaleDateString()}
-                  </p>
+                  {referral && <p>Referral status: {statusLabel(referral.status)}</p>}
+                  <p>Granted: {formatDate(consent.grantedAt)}</p>
+                  {consent.revokedAt && <p>Revoked: {formatDate(consent.revokedAt)}</p>}
+
+                  {consent.isActive && (
+                    <button
+                      type="button"
+                      style={revokeButtonStyle}
+                      onClick={() => {
+                        setMessage("");
+                        setModalError("");
+                        setRevokeTarget(consent);
+                      }}
+                    >
+                      Revoke Access
+                    </button>
+                  )}
                 </div>
 
                 <span
@@ -163,15 +228,8 @@ export default function AccessManagement() {
         </div>
       )}
 
-      <Modal
-        isOpen={isModalOpen}
-        onClose={() => {
-          setIsModalOpen(false);
-          setSelectedReferral("");
-          setMessage("");
-        }}
-        title="Grant Record Access"
-      >
+      {/* Grant access (#43) */}
+      <Modal isOpen={isGrantOpen} onClose={closeGrant} title="Grant Record Access">
         <form onSubmit={handleGrantAccess}>
           <p>
             Select a referral to grant its receiving provider
@@ -186,44 +244,71 @@ export default function AccessManagement() {
             id="access-referral"
             className="access-select"
             value={selectedReferral}
-            onChange={(event) =>
-              setSelectedReferral(event.target.value)
-            }
+            onChange={(event) => setSelectedReferral(event.target.value)}
             required
           >
             <option value="">Choose a referral</option>
 
             {availableReferrals.map((referral) => (
-              <option
-                key={referral.referralId}
-                value={referral.referralId}
-              >
-                {referral.provider} — {referral.organization}
+              <option key={referral.referralId} value={referral.referralId}>
+                {providerLabel(referral)} · referred {formatDate(referral.createdAt)}
               </option>
             ))}
           </select>
 
           {availableReferrals.length === 0 && (
-            <p>All demo referrals already have active access.</p>
+            <p>
+              {referrals.length === 0
+                ? "You don't have any referrals yet."
+                : "Every referral already has active access."}
+            </p>
           )}
 
+          {modalError && <p role="alert">{modalError}</p>}
+
           <div className="access-modal-actions">
-            <button
-              type="button"
-              onClick={() => setIsModalOpen(false)}
-            >
+            <button type="button" onClick={closeGrant} disabled={saving}>
               Cancel
             </button>
 
             <button
               type="submit"
               className="access-grant-button"
-              disabled={availableReferrals.length === 0}
+              disabled={saving || availableReferrals.length === 0}
             >
-              Grant Access
+              {saving ? "Granting…" : "Grant Access"}
             </button>
           </div>
         </form>
+      </Modal>
+
+      {/* Revoke access with confirmation (#44) */}
+      <Modal isOpen={!!revokeTarget} onClose={closeRevoke} title="Revoke Record Access?">
+        <p>
+          <strong>{providerLabel(revokeReferral)}</strong> will no longer be able
+          to view the records shared with this referral.
+        </p>
+        <p>
+          Any access they currently have ends immediately. You can grant
+          access again later if you change your mind.
+        </p>
+
+        {modalError && <p role="alert">{modalError}</p>}
+
+        <div className="access-modal-actions">
+          <button type="button" onClick={closeRevoke} disabled={saving}>
+            Cancel
+          </button>
+
+          <button
+            type="button"
+            onClick={handleRevokeAccess}
+            disabled={saving}
+            style={{ ...revokeButtonStyle, marginTop: 0, background: "#dc2626", color: "white" }}
+          >
+            {saving ? "Revoking…" : "Revoke Access"}
+          </button>
+        </div>
       </Modal>
     </section>
   );
