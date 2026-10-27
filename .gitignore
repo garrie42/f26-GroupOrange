@@ -38,3 +38,4 @@ node_modules/
 
 # Encrypted document storage
 backend/storage/
+**/.npm-cache/

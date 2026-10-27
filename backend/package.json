@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test tests/access.unit.test.js",
+    "test:access": "node --experimental-strip-types --test tests/access.integration.test.js",
     "start": "node src/server.js",
     "seed": "node prisma/seed.js",
     "check:rbac": "node scripts/check-rbac.js",
@@ -15,6 +16,9 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
+    "@aws-sdk/client-iam": "^3.1157.0",
+    "@aws-sdk/client-s3": "^3.1157.0",
+    "@aws-sdk/client-sts": "^3.1157.0",
     "@prisma/adapter-pg": "^7.10.0",
     "@prisma/client": "^7.10.0",
     "bcryptjs": "^3.0.3",
