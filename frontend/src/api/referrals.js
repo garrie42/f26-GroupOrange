@@ -48,3 +48,22 @@ export async function createReferral({ patientId, recProviderId, recordIds }) {
   formOptionsRequest = null;
   return data;
 }
+
+// Status lifecycle (matches backend/src/utils/referralStatus.js):
+// PENDING -> IN_REVIEW -> ACCEPTED -> COMPLETE
+export const NEXT_STATUS = {
+  PENDING: "IN_REVIEW",
+  IN_REVIEW: "ACCEPTED",
+  ACCEPTED: "COMPLETE",
+};
+
+// PATCH /api/referrals/:id/status. The backend checks the transition and that
+// the signed-in user is the referring or receiving provider, then broadcasts
+// the change over WebSocket (#35) so other dashboards update live (#47).
+export async function updateReferralStatus(referralId, status) {
+  const data = await apiFetch(`/api/referrals/${referralId}/status`, {
+    method: "PATCH",
+    body: { status },
+  });
+  return data.referral;
+}
