@@ -153,8 +153,17 @@ test("expiration and patient consent withdrawal invalidate issued tokens", async
     const second = (await request("/api/access/grant", f.grantor, f.body)).data;
     assert.equal((await request(`/api/consents/${f.consent.consentId}/revoke`, f.patientUser)).status, 200);
     assert.equal((await read(second.grant, second.credentials.token)).status, 403);
-    await request("/api/consents/grant", f.patientUser, { referralId: f.referral.referralId });
-    assert.equal((await read(second.grant, second.credentials.token)).status, 403);
+    const granted = await request(
+        "/api/consents/grant",
+        f.patientUser,
+        { referralId: f.referral.referralId }
+    );
+    assert.equal(granted.status, 201);
+    assert.equal(granted.data.consent.isActive, true);
+    assert.equal(
+        (await read(second.grant, second.credentials.token)).status,
+        403
+    );
 });
 
 test("duplicate grants are rejected and issuance failure creates no active grant", async () => {

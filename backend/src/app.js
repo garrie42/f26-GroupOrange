@@ -41,9 +41,20 @@ app.use("/api/consents", consentRoutes);
 // Avoid sending database or AWS error details (which may contain secrets).
 app.use(["/api/access", "/api/consents"], (error, req, res, next) => {
     if (res.headersSent) return next(error);
-    if (!error.expose) console.warn("Access request failed unexpectedly.");
+
+    if (!error.expose) {
+        console.warn("Access request failed unexpectedly.");
+
+        // Show error details locally to help diagnose failed requests.
+        if (process.env.NODE_ENV !== "production") {
+            console.error(error);
+        }
+    }
+
     res.status(error.expose ? error.status : 500).json({
-        error: error.expose ? error.message : "Access request failed. Please try again."
+        error: error.expose
+            ? error.message
+            : "Access request failed. Please try again."
     });
 });
 
