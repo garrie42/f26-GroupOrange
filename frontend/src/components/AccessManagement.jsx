@@ -61,8 +61,29 @@ export default function AccessManagement() {
     }
   }
 
+  // Load the initial consent overview through request callbacks to resolve the effect lint error. Cleanup prevents updates after unmounting.
+  // Keep load() for refreshing the list after granting or revoking consent.
   useEffect(() => {
-    load();
+    let active = true;
+
+    getConsentOverview()
+      .then((data) => {
+        if (!active) return;
+
+        setReferrals(data.referrals);
+        setConsents(data.consents);
+        setLoadError("");
+      })
+      .catch((err) => {
+        if (active) setLoadError(err.message);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const referralById = Object.fromEntries(

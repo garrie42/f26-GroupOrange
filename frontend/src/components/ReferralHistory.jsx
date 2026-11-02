@@ -12,10 +12,20 @@ function statusLabel(status) {
     .map((word) => word[0].toUpperCase() + word.slice(1))
     .join(" ");
 }
-
+// Key the inner component by the signed-in email so React resets its state when accounts change. 
+// This replaces manual resets in the effect and keeps the previous account's referral state from carrying over.
 export default function ReferralHistory() {
-  // Whoever signed in to this tab (see api/client.js).
   const email = getCurrentUserEmail();
+
+  return (
+    <ReferralHistoryForUser
+      key={email ?? "signed-out"}
+      email={email}
+    />
+  );
+}
+
+function ReferralHistoryForUser({ email }) {
   const [referrals, setReferrals] = useState([]);
   const [connection, setConnection] = useState("Connecting");
   const [loading, setLoading] = useState(true);
@@ -31,11 +41,6 @@ export default function ReferralHistory() {
     let retryTimer;
     let latestRequest = 0;
     const controller = new AbortController();
-
-    setReferrals([]);
-    setError("");
-    setLoading(true);
-    setConnection("Connecting");
 
     async function loadReferrals() {
       const requestId = ++latestRequest;
