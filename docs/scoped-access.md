@@ -102,21 +102,19 @@ pending because the team has not confirmed an account.
 
 ## Tests
 
-`npm test` checks local token generation and AWS scope/revocation commands.
-`npm run test:access` runs five integration tests against the real Express routes,
-Prisma, and PostgreSQL. Supply a separate local database ending in `_test`:
+Complete the normal project setup and make sure Docker Desktop is running.
+From the main repository folder, run:
 
 ```powershell
-# The test container from the earlier implementation can be reused:
-docker start patientpath-access-tests
-$env:TEST_DATABASE_URL = 'postgresql://patientpath:access-test-only@127.0.0.1:55439/patientpath_access_test?schema=public'
-$env:DATABASE_URL = $env:TEST_DATABASE_URL
-npx prisma migrate deploy --config prisma7.config.ts
-npm run test:access
-Remove-Item Env:DATABASE_URL
-Remove-Item Env:TEST_DATABASE_URL
+.\test.ps1
 ```
 
-Tests cover granting, scoped reading, revocation, consent, expiration, unauthorized
-requests, duplicate grants, and manual retry after AWS failure. They clean up only
-their own synthetic fixtures.
+The script creates a separate PostgreSQL test database on an automatically
+assigned local port, applies migrations, generates the Prisma client, and
+runs the backend unit and access/consent integration tests.
+
+Afterward, it removes the test database and restores the previous environment
+settings and working folder. The normal application database is kept separate.
+
+The script runs backend tests. Frontend lint and build checks are run
+separately from the frontend folder.
