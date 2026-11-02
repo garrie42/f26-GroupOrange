@@ -74,4 +74,3 @@ else {
     Write-Host "Nothing needed to be installed."
 }
 
-Read-Host "Press Enter to close"

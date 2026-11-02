@@ -35,4 +35,3 @@ Set-Location $projectRoot
 Write-Host ""
 Write-Host "PatientPath has been stopped."
 Write-Host "Your database data was preserved."
-Read-Host "Press Enter to close"

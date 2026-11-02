@@ -44,4 +44,3 @@ Set-Location $projectRoot
 Write-Host ""
 Write-Host "PatientPath is updated."
 Write-Host "Run start.ps1 to start the application."
-Read-Host "Press Enter to close"
