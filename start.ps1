@@ -10,7 +10,6 @@ if ($LASTEXITCODE -ne 0) {
 
     if (!(Test-Path $dockerDesktop)) {
         Write-Host "Docker Desktop could not be found."
-        Read-Host "Press Enter to close"
         exit 1
     }
 

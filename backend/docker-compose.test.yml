@@ -1,0 +1,18 @@
+# Disposable database used only by test.ps1.
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: patientpath
+      POSTGRES_PASSWORD: access-test-only
+      POSTGRES_DB: patientpath_access_test
+    ports:
+      # Let Docker choose a free local port for each test run.
+      - "127.0.0.1::5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U patientpath -d patientpath_access_test"]
+      interval: 2s
+      timeout: 5s
+      retries: 20

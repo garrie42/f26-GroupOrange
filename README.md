@@ -287,6 +287,7 @@ Common commands used while developing PatientPath:
 | Check role permissions | `npm run check:rbac` |
 | Generate Prisma client | `npx prisma generate` |
 | View database migrations | `npx prisma migrate status` |
+| Creates an isolated test database, runs backend tests, and cleans up before pushing backend changes | `test.ps1` 
 
 ### Before starting development
 

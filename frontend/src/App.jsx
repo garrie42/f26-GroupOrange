@@ -33,9 +33,23 @@ function App() {
     setUser(null);
   }
 
+  // Restore the saved login using request callbacks instead of calling the state-updating loadUser helper inside the effect. This resolves the lint error. 
+  // Cleanup ignores responses after unmounting.
   useEffect(() => {
-    loadUser();
-  }, []);
+    let active = true;
+
+    apiFetch("/api/me")
+      .then((data) => {
+        if (active) setUser(data.user);
+      })
+      .catch(() => {
+        if (active) setUser(null);
+      });
+
+    return () => {
+      active = false;
+      };
+    }, []);
 
   const hasPermission = (permission) =>
     user?.permissions?.includes(permission);
