@@ -33,5 +33,9 @@
   },
   "devDependencies": {
     "@types/node": "^26.5.0"
+  },
+  "allowScripts": {
+    "prisma@7.10.1": true,
+    "@prisma/engines@7.10.1": true
   }
 }
