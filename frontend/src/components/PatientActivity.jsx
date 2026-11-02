@@ -58,8 +58,8 @@ export default function PatientActivity() {
             events.push({
               id: `grant-${consent.consentId}`,
               type: "granted",
-              title: "Record Access Granted",
-              description: `You granted access to ${provider}.`,
+              title: "Consent Granted",
+              description: `You authorized sharing with ${provider}.`,
               date: consent.grantedAt,
             });
           }

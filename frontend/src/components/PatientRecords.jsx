@@ -97,7 +97,7 @@ export default function PatientRecords() {
                         : "record-access not-granted"
                     }
                   >
-                    {activeConsent ? "Access Granted" : "No Active Consent"}
+                    {activeConsent ? "Consent Granted" : "No Active Consent"}
                   </span>
                 </div>
 
