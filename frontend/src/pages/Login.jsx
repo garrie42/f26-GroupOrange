@@ -1,14 +1,18 @@
-import { useState } from "react";
+
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+
 import Button from "../components/Button";
 import Card from "../components/Card";
 import Input from "../components/Input";
 import "./Login.css";
 
-export default function Login({ onLoginSuccess }) {
+export default function Login({ onLoginSuccess, getLandingPage }) {
+  const navigate = useNavigate();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
   // MFA state
@@ -16,11 +20,24 @@ export default function Login({ onLoginSuccess }) {
   const [totpCode, setTotpCode] = useState("");
   const [mfaSecret, setMfaSecret] = useState("");
 
+  // Role-based redirect destination
+  const [destination, setDestination] = useState(null);
+
+  // Redirect 2 seconds after successful authentication.
+  useEffect(() => {
+    if (!destination) return;
+
+    const timer = setTimeout(() => {
+      navigate(destination, { replace: true });
+    }, 2000);
+
+    return () => clearTimeout(timer);
+  }, [destination, navigate]);
+
   async function handleSubmit(event) {
     event.preventDefault();
 
     setError("");
-    setMessage("");
     setLoading(true);
 
     try {
@@ -42,13 +59,13 @@ export default function Login({ onLoginSuccess }) {
         return;
       }
 
-      // MFA is already set up for this account.
+      // MFA is already configured for this account.
       if (data.mfaRequired) {
         setStep("verify-mfa");
         return;
       }
 
-      // MFA has not been set up yet.
+      // MFA has not been configured yet.
       const totpResponse = await fetch("/api/auth/generate-totp", {
         method: "POST",
         headers: {
@@ -79,7 +96,6 @@ export default function Login({ onLoginSuccess }) {
     event.preventDefault();
 
     setError("");
-    setMessage("");
     setLoading(true);
 
     try {
@@ -101,13 +117,32 @@ export default function Login({ onLoginSuccess }) {
         return;
       }
 
-      setMessage("MFA verified successfully.");
-      onLoginSuccess?.(email);
+      // MFA verification succeeded.
       setStep("success");
+
+      // Load the user before deciding where to redirect.
+      const authenticatedUser = await onLoginSuccess?.(email);
+
+      if (!authenticatedUser) {
+        setStep("verify-mfa");
+        setError(
+          "MFA succeeded, but your account could not be loaded. Please try again."
+        );
+        return;
+      }
+
+      setDestination(getLandingPage(authenticatedUser));
     } catch {
-      setError("Unable to connect to the server.");
+      setError("Unable to load your account. Please try again.");
+      setStep("verify-mfa");
     } finally {
       setLoading(false);
+    }
+  }
+
+  function continueNow() {
+    if (destination) {
+      navigate(destination, { replace: true });
     }
   }
 
@@ -119,7 +154,23 @@ export default function Login({ onLoginSuccess }) {
           subtitle="Your identity has been verified."
           className="login-card"
         >
-          <p className="login-message">MFA verified successfully.</p>
+          <p className="login-message">
+            MFA verified successfully.
+          </p>
+
+          <p>
+            {destination
+              ? "Redirecting you..."
+              : "Loading your account..."}
+          </p>
+
+          {destination && (
+            <div className="login-actions">
+              <Button type="button" onClick={continueNow}>
+                Continue Now
+              </Button>
+            </div>
+          )}
         </Card>
       </div>
     );
@@ -229,7 +280,6 @@ export default function Login({ onLoginSuccess }) {
           />
 
           {error && <p className="login-error">{error}</p>}
-          {message && <p className="login-message">{message}</p>}
 
           <div className="login-actions">
             <Button type="submit" disabled={loading}>
