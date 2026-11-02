@@ -5,21 +5,38 @@
   font-family: Arial, sans-serif;
 }
 
+/* Main Patient Portal header */
 .portal-header {
-  padding: 36px 24px 24px;
+  padding: 36px 24px 28px;
   text-align: center;
+  background: #f1f6ff;
 }
 
+/* Main title */
 .portal-header h1 {
   color: #1e293b;
-  margin-bottom: 12px;
+  margin: 0 0 28px;
 }
 
+/* Description */
 .portal-header p {
   color: #64748b;
   line-height: 1.6;
+  margin: 0;
 }
 
+/* Blue accent line beneath description */
+.portal-header::after {
+  content: "";
+  display: block;
+  width: 64px;
+  height: 3px;
+  background: #60a5fa;
+  border-radius: 10px;
+  margin: 22px auto 0;
+}
+
+/* Portal navigation tabs */
 .portal-tabs {
   display: flex;
   justify-content: center;
@@ -55,13 +72,27 @@
   outline-offset: 3px;
 }
 
+/* Content shared across all tabs */
 .portal-content {
   max-width: 1100px;
   margin: 0 auto;
   padding: 24px;
 }
 
+/* Mobile styling */
 @media (max-width: 600px) {
+  .portal-header {
+    padding: 28px 16px 24px;
+  }
+
+  .portal-header h1 {
+    margin-bottom: 24px;
+  }
+
+  .portal-header::after {
+    margin-top: 18px;
+  }
+
   .portal-tabs {
     gap: 4px;
   }
