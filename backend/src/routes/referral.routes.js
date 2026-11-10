@@ -159,6 +159,41 @@ router.post(
     }
 );
 
+// Get the current status of a specific referral.
+router.get(
+    "/:referralId/status",
+    requirePermission(PERMISSIONS.REFERRALS_READ),
+    async (req, res) => {
+        const { referralId } = req.params;
+
+        const referral = await prisma.referral.findFirst({
+            where: {
+                referralId,
+                OR: [
+                    { refProviderId: req.user.userId },
+                    { recProviderId: req.user.userId },
+                    { patient: { is: { userId: req.user.userId } } }
+                ]
+            },
+            select: {
+                referralId: true,
+                status: true
+            }
+        });
+
+        if (!referral) {
+            return res.status(404).json({
+                error: "Referral not found"
+            });
+        }
+
+        return res.status(200).json({
+            referralId: referral.referralId,
+            status: referral.status
+        });
+    }
+);
+
 // Update a referral's status.
 router.patch(
     "/:referralId/status",
