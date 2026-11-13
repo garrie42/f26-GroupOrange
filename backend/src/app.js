@@ -10,6 +10,8 @@ const healthRoutes = require("./routes/health.routes");
 const authRoutes = require("./routes/auth.routes");
 
 const uploadRoutes = require("./routes/upload.routes");
+const recordsRoutes = require("./routes/records.routes");
+
 
 const meRoutes = require("./routes/me.routes");
 
@@ -33,6 +35,7 @@ app.use("/api/health", healthRoutes);
 
 app.use("/api/auth", authRoutes);
 app.use("/api/upload", uploadRoutes);
+app.use("/api/records", recordsRoutes);
 
 app.use("/api/me", meRoutes);
 
