@@ -19,6 +19,7 @@ const referralRoutes = require("./routes/referral.routes");
 const accessRoutes = require("./routes/access.routes");
 const consentRoutes = require("./routes/consent.routes");
 const alertRoutes = require("./routes/alert.routes");
+const syncRoutes = require("./routes/sync.routes");
 
 const app = express();
 
@@ -42,6 +43,7 @@ app.use("/api/referrals", referralRoutes);
 app.use("/api/access", accessRoutes);
 app.use("/api/consents", consentRoutes);
 app.use("/api/alerts", alertRoutes);
+app.use("/api/sync", syncRoutes);
 
 // Avoid sending database or AWS error details (which may contain secrets).
 app.use(["/api/access", "/api/consents"], (error, req, res, next) => {
