@@ -6,6 +6,7 @@ import Badge from "../components/Badge";
 import Modal from "../components/Modal";
 import StatusBadge from "../components/StatusBadge";
 import StatusTimeline from "../components/StatusTimeline";
+import SyncStatus from "../components/SyncStatus";
 
 const sampleHistory = [
   {
@@ -40,6 +41,7 @@ const sampleHistory = [
 
 function ComponentDemo() {
   const [modalOpen, setModalOpen] = useState(false);
+  const [syncStatus, setSyncStatus] = useState("pending");
 
   return (
     <div
@@ -51,6 +53,36 @@ function ComponentDemo() {
     >
       <h1>PatientPath Design System</h1>
       <p>Shared component preview</p>
+
+      <Card
+        title="Sync Status"
+        subtitle="Preview the three synchronization states"
+      >
+        <SyncStatus status={syncStatus} />
+
+        <div
+          style={{
+            display: "flex",
+            gap: "0.5rem",
+            flexWrap: "wrap",
+            marginTop: "1rem",
+          }}
+        >
+          <Button onClick={() => setSyncStatus("syncing")}>
+            Show Syncing
+          </Button>
+
+          <Button onClick={() => setSyncStatus("synced")}>
+            Show Synced
+          </Button>
+
+          <Button onClick={() => setSyncStatus("pending")}>
+            Show Pending
+          </Button>
+        </div>
+      </Card>
+
+      <br />
 
       <Card
         title="Buttons"
@@ -81,8 +113,7 @@ function ComponentDemo() {
 
       <br />
 
-
-            <Card title="Referral Status Badges">
+      <Card title="Referral Status Badges">
         <div
           style={{
             display: "flex",
@@ -106,6 +137,8 @@ function ComponentDemo() {
       >
         <StatusTimeline history={sampleHistory} />
       </Card>
+
+      <br />
 
       <Card title="Modal">
         <Button onClick={() => setModalOpen(true)}>
