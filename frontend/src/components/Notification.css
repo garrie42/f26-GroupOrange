@@ -1,0 +1,80 @@
+.pp-notification {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid;
+  border-left-width: 5px;
+  border-radius: var(--radius-md, 8px);
+  font-family: var(--font-family, sans-serif);
+  box-sizing: border-box;
+}
+
+.pp-notification--info {
+  background: #eff6ff;
+  border-color: #1e40af;
+  color: #1e40af;
+}
+
+.pp-notification--success {
+  background: #f0fdf4;
+  border-color: #166534;
+  color: #166534;
+}
+
+.pp-notification--warning {
+  background: #fffbeb;
+  border-color: #92400e;
+  color: #92400e;
+}
+
+.pp-notification--error {
+  background: #fef2f2;
+  border-color: #991b1b;
+  color: #991b1b;
+}
+
+.pp-notification-content {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pp-notification-content p {
+  margin: 0.35rem 0 0;
+}
+
+.pp-notification-close {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.pp-notification-close:hover {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+.pp-notification-close:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.pp-notification--toast {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  width: min(380px, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  z-index: 900;
+}
