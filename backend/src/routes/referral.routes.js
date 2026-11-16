@@ -25,6 +25,15 @@ router.get(
                 referralId: true,
                 status: true,
                 createdAt: true,
+                patient: {
+                    select: { firstName: true }
+                },
+                refProvider: {
+                    select: { name: true }
+                },
+                recProvider: {
+                    select: { name: true }
+                },
                 statusHistory: {
                     orderBy: [
                         { changedAt: "asc" },

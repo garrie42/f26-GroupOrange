@@ -1,3 +1,4 @@
+
 .referral-form {
   display: flex;
   flex-direction: column;
@@ -122,4 +123,14 @@
   color: #2f855a;
   font-weight: 600;
   font-size: 1.1rem;
+}
+
+/* New Referral Page Background */
+
+body:has(.new-referral-page) {
+  background: #ffffff;
+}
+
+body:has(.new-referral-page) #root {
+  background: #f0f7fc;
 }

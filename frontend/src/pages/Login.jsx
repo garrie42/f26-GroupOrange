@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import Button from "../components/Button";
 import Card from "../components/Card";
 import Input from "../components/Input";
+import patientPathLogo from "../assets/patientpath logo.png";
 import "./Login.css";
 
 export default function Login({ onLoginSuccess, getLandingPage }) {
@@ -253,6 +254,14 @@ export default function Login({ onLoginSuccess, getLandingPage }) {
 
   return (
     <div className="login-page">
+      <div className="login-branding">
+        <img
+          src={patientPathLogo}
+          alt="PatientPath - From Fax to Fast: Modernizing Medical Record Exchange"
+          className="login-logo"
+        />
+      </div>
+
       <Card
         title="Sign in to PatientPath"
         subtitle="Enter your account information to continue."
