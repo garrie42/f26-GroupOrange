@@ -113,12 +113,19 @@ async function fireAlerts({ alertType, auditAction, cutoff, now }) {
         });
 
         if (created.length > 0) {
-            // System action, so no userId. audit_logs has no referral column;
-            // the referral_alerts row with the same timestamp has the details.
+            //System action, so no userID. resourceID points at the flagged referral.
             await tx.auditLog.createMany({
-                data: created.map(() => ({ actionType: auditAction, timestamp: now }))
+                data: created.map(({ referralId }) => ({
+                    action: auditAction,
+                    timestamp: now,
+                    resourceId: referralId
+                }))
             });
         }
+
+        
+
+       
 
         return created.map(({ referralId }) => referralId);
     });
