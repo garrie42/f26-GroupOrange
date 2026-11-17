@@ -67,3 +67,9 @@ export async function updateReferralStatus(referralId, status) {
   });
   return data.referral;
 }
+// GET /api/referrals (#48). The backend returns only referrals the
+// signed-in user is part of, so a patient only ever sees their own.
+export async function getMyReferrals() {
+  const data = await apiFetch("/api/referrals");
+  return data.referrals;
+}

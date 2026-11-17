@@ -4,6 +4,8 @@ import AccessManagement from "../components/AccessManagement";
 import PatientRecords from "../components/PatientRecords";
 import PatientActivity from "../components/PatientActivity";
 import "./Portal.css";
+import ReferralTracker from "../components/ReferralTracker"; 
+
 
 export default function Portal() {
   const [activeTab, setActiveTab] = useState("records");
@@ -12,6 +14,7 @@ export default function Portal() {
     { id: "records", label: "My Records" },
     { id: "activity", label: "Activity & History" },
     { id: "access", label: "Manage Access" },
+    { id: "status", label: "Referral Status" },
   ];
 
   return (
@@ -42,6 +45,7 @@ export default function Portal() {
         {activeTab === "records" && <PatientRecords />}
         {activeTab === "activity" && <PatientActivity />}
         {activeTab === "access" && <AccessManagement />}
+        {activeTab === "status" && <ReferralTracker />}
       </div>
     </main>
   );

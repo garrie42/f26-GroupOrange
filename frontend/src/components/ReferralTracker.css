@@ -1,0 +1,120 @@
+.tracker {
+  text-align: left;
+}
+
+.tracker h3 {
+  margin: 1.5rem 0 0.75rem;
+}
+
+.tracker-hint {
+  margin: 0.25rem 0;
+  opacity: 0.75;
+}
+
+.tracker-error {
+  color: #c53030;
+  background: #fff5f5;
+  border: 1px solid #fed7d7;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+}
+
+.tracker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.tracker-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 1.25rem;
+  background: white;
+}
+
+.tracker-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.tracker-card-header h4 {
+  margin: 0;
+}
+
+.tracker-meta {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+  opacity: 0.75;
+}
+
+/* Progress steps: Pending -> In Review -> Accepted -> Complete */
+.tracker-steps {
+  display: flex;
+  list-style: none;
+  padding: 0;
+  margin: 1.25rem 0 0.75rem;
+}
+
+.tracker-step {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  position: relative;
+  font-size: 0.85rem;
+}
+
+/* Connecting line between steps */
+.tracker-step:not(:first-child)::before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  right: 50%;
+  width: 100%;
+  height: 2px;
+  background: #e2e8f0;
+}
+
+.tracker-step-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #e2e8f0;
+  position: relative;
+  z-index: 1;
+}
+
+.tracker-step--done .tracker-step-dot,
+.tracker-step--current .tracker-step-dot {
+  background: #2b6cb0;
+}
+
+.tracker-step--done:not(:first-child)::before,
+.tracker-step--current:not(:first-child)::before {
+  background: #2b6cb0;
+}
+
+.tracker-step--current .tracker-step-dot {
+  box-shadow: 0 0 0 4px #bee3f8;
+}
+
+.tracker-step--current .tracker-step-label {
+  font-weight: 600;
+}
+
+.tracker-step--upcoming .tracker-step-label {
+  opacity: 0.6;
+}
+
+.tracker-description {
+  margin: 0.5rem 0;
+}
+
+.tracker-history summary {
+  cursor: pointer;
+  font-weight: 600;
+  margin-top: 0.5rem;
+}
