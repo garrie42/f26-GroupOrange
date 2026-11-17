@@ -95,9 +95,11 @@ export default function AppHeader({ user, onSignOut }) {
             </NavLink>
           )}
 
-          <NavLink to="/design-system" className={navClass}>
-            Design System
-          </NavLink>
+          {user.role === "SYSTEM_ADMIN" && (
+            <NavLink to="/design-system" className={navClass}>
+              Design System
+            </NavLink>
+          )}
         </nav>
 
         <div className="app-header-profile" ref={profileRef}>
