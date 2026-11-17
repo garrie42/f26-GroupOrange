@@ -3,7 +3,6 @@ import {
   HashRouter,
   Routes,
   Route,
-  Link,
   Navigate,
   useNavigate,
 } from "react-router-dom";
@@ -16,6 +15,7 @@ import AuditLog from "./components/AuditLog";
 import ComponentDemo from "./pages/ComponentDemo";
 import Upload from "./pages/Upload";
 import NewReferral from "./pages/NewReferral";
+import AppHeader from "./components/AppHeader";
 import OfflineBanner from "./components/OfflineBanner";
 import {
   apiFetch,
@@ -43,7 +43,12 @@ function SystemAdmin() {
         margin: "0 auto",
       }}
     >
-      <h1>System Administration</h1>
+      <h1
+  className="page-title"
+  style={{ fontSize: "48px" }}
+>
+  System Administration
+</h1>
       <p>Manage PatientPath system users, roles, and security.</p>
 
       <section
@@ -115,72 +120,13 @@ function AppContent() {
     navigate("/", { replace: true });
   }
 
-  const hasPermission = (permission) =>
-    user?.permissions?.includes(permission);
-
   if (checkingSession) {
     return <p style={{ padding: "24px" }}>Loading...</p>;
   }
 
   return (
     <>
-      <nav
-        style={{
-          display: "flex",
-          gap: "1rem",
-          padding: "1rem",
-          alignItems: "center",
-        }}
-      >
-        {user?.role !== "PATIENT" && (
-          <>
-            {user?.role === "PROVIDER" && (
-              <Link to="/dashboard">Dashboard</Link>
-            )}
-
-            {hasPermission("referrals:create") && (
-              <Link to="/referrals/new">New Referral</Link>
-            )}
-
-            {hasPermission("referrals:monitor") && (
-              <Link to="/admin">Admin</Link>
-            )}
-
-            {hasPermission("records:upload") && (
-              <Link to="/upload">Upload</Link>
-            )}
-
-            {user?.role === "SYSTEM_ADMIN" && (
-              <Link to="/system-admin">System Admin</Link>
-            )}
-          </>
-        )}
-
-        {user && (
-          <Link to="/design-system">Design System</Link>
-        )}
-
-        {user && (
-          <span
-            style={{
-              marginLeft: "auto",
-              display: "flex",
-              gap: "0.75rem",
-              alignItems: "center",
-            }}
-          >
-            {user.role !== "PATIENT" && (
-              <span>
-                {user.name} ({user.role})
-              </span>
-            )}
-
-            <button type="button" onClick={signOut}>
-              Sign out
-            </button>
-          </span>
-        )}
-      </nav>
+      <AppHeader user={user} onSignOut={signOut} />
 
       <Routes>
         <Route

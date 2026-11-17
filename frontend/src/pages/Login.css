@@ -1,20 +1,78 @@
+
+/* PatientPath Login Page */
+
 .login-page {
   display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  padding: var(--space-xl) var(--space-md);
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 1.5rem;
+  min-height: calc(100vh - 100px);
+  padding: 3rem 1.5rem;
+  background: linear-gradient(
+    180deg,
+    #f0f6ff 0%,
+    #f8fbff 55%,
+    #ffffff 100%
+  );
+  box-sizing: border-box;
 }
+
+/* PatientPath Logo and Motto */
+
+.login-branding {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  max-width: 620px;
+}
+
+.login-logo {
+  display: block;
+  width: 100%;
+  max-width: 600px;
+  height: auto;
+  object-fit: contain;
+}
+
+/* Subtle Teal Accent */
+
+.login-branding::after {
+  content: "";
+  display: block;
+  width: 65px;
+  height: 3px;
+  margin-top: 1.25rem;
+  border-radius: 10px;
+  background: linear-gradient(
+    90deg,
+    #205481,
+    #009d9c
+  );
+}
+
+/* Login Card */
 
 .login-card {
   width: 100%;
-  max-width: 480px;
+  max-width: 420px;
+  border-radius: 14px;
+  box-shadow:
+    0 8px 25px rgba(15, 45, 75, 0.06),
+    0 2px 6px rgba(15, 45, 75, 0.03);
 }
+
+/* Login Buttons */
 
 .login-actions {
   display: flex;
   justify-content: center;
   margin-top: var(--space-md);
 }
+
+/* Messages */
 
 .login-error {
   color: var(--color-error);
@@ -28,7 +86,19 @@
   margin: var(--space-sm) 0;
 }
 
-/* MFA setup */
+/* Security Message */
+
+.login-page::after {
+  content: "🔒 Secure access to your patient records and referrals";
+  display: block;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+  margin-top: 0.25rem;
+}
+
+/* MFA Setup */
 
 .mfa-instructions {
   color: var(--color-text-secondary);
@@ -48,4 +118,29 @@
   text-align: center;
   overflow-wrap: anywhere;
   letter-spacing: 0.05em;
+}
+
+/* Responsive Layout */
+
+@media (max-width: 600px) {
+  .login-page {
+    padding: 2rem 1rem;
+    gap: 1.25rem;
+  }
+
+  .login-branding {
+    max-width: 100%;
+  }
+
+  .login-logo {
+    max-width: 340px;
+  }
+
+  .login-card {
+    max-width: 100%;
+  }
+
+  .login-page::after {
+    font-size: 11px;
+  }
 }

@@ -1,0 +1,265 @@
+
+/* Admin Console */
+
+.admin-console {
+  min-height: 100vh;
+  padding: 36px 28px 48px;
+  background: #f0f7fc;
+  color: #102c48;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+/* Page Header */
+
+.admin-page-header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.admin-page-header h1 {
+  margin: 0 0 10px;
+  color: #102c48;
+  font-size: 44px;
+  font-weight: 700;
+}
+
+.admin-page-header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 16px;
+}
+
+/* Summary Cards */
+
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.admin-stat-card {
+  background: #ffffff;
+  border: 1px solid #dbe8f3;
+  border-radius: 12px;
+  padding: 24px 16px;
+  text-align: center;
+  box-shadow: 0 4px 14px rgba(15, 45, 75, 0.04);
+}
+
+.admin-stat-card p {
+  margin: 0 0 14px;
+  color: #64748b;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.admin-stat-card h2 {
+  margin: 0;
+  color: #205481;
+  font-size: 34px;
+  font-weight: 700;
+}
+
+.admin-stat-card .admin-stat-stale {
+  color: #b45309;
+}
+
+.admin-stat-card .admin-stat-escalated {
+  color: #dc2626;
+}
+
+/* Flagged Referrals Section */
+
+.admin-referrals-section {
+  background: #ffffff;
+  border: 1px solid #dbe8f3;
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 5px 18px rgba(15, 45, 75, 0.05);
+}
+
+.admin-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.admin-section-header h2 {
+  margin: 0;
+  color: #102c48;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+/* Filter */
+
+.admin-filter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-filter label {
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.admin-filter select {
+  padding: 9px 12px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  color: #102c48;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* Table */
+
+.admin-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.admin-referrals-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.admin-referrals-table th {
+  padding: 15px 14px;
+  background: #f1f6fb;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.admin-referrals-table td {
+  padding: 17px 14px;
+  border-bottom: 1px solid #e2e8f0;
+  color: #334155;
+  font-size: 14px;
+}
+
+.admin-referrals-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.admin-referrals-table tbody tr:hover {
+  background: #f8fbff;
+}
+
+.admin-referrals-table .admin-row-escalated {
+  background: #fff5f5;
+}
+
+.admin-referrals-table .admin-row-escalated:hover {
+  background: #ffeded;
+}
+
+.admin-referral-id {
+  color: #205481;
+  font-weight: 700;
+}
+
+.admin-status {
+  font-size: 12px;
+  font-weight: 700;
+  color: #475569;
+}
+
+/* Alert Badges */
+
+.admin-alert-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 11px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.admin-alert-escalated {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.admin-alert-stale {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+/* Empty and Error States */
+
+.admin-empty-state {
+  padding: 24px;
+  margin: 0;
+  color: #64748b;
+  text-align: center;
+  font-size: 14px;
+}
+
+.admin-error {
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+/* Refresh Information */
+
+.admin-last-updated {
+  margin-top: 18px;
+  color: #64748b;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* Responsive Layout */
+
+@media (max-width: 700px) {
+  .admin-console {
+    padding: 24px 16px 36px;
+  }
+
+  .admin-page-header h1 {
+    font-size: 34px;
+  }
+
+  .admin-stats {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .admin-stat-card {
+    padding: 18px;
+  }
+
+  .admin-section-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .admin-filter {
+    flex-wrap: wrap;
+  }
+
+  .admin-referrals-section {
+    padding: 16px;
+  }
+
+  .admin-referrals-table {
+    min-width: 700px;
+  }
+}

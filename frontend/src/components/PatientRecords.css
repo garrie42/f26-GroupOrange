@@ -31,6 +31,7 @@
 .record-details p {
   color: #64748b;
   line-height: 1.6;
+  text-align: left;
 }
 
 .records-list {
