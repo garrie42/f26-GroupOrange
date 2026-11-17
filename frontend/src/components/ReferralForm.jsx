@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import Button from "./Button";
 import ReferralReview from "./ReferralReview";
 import {
@@ -54,6 +55,7 @@ function recordLabel(r) {
 }
 
 export default function ReferralForm() {
+  const navigate = useNavigate();
   const [patients, setPatients] = useState([]);
   const [providers, setProviders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -174,9 +176,22 @@ export default function ReferralForm() {
           {selectedRecords.length > 0
             ? ` with ${selectedRecords.length} ${selectedRecords.length === 1 ? "record" : "records"}`
             : ""}
-          . Status: {formatStatus(createdReferral.status)}.
+                    . Status: {formatStatus(createdReferral.status)}.
         </p>
-        <Button onClick={startOver}>Create another referral</Button>
+        <div className="referral-actions">
+          <Button
+            onClick={() =>
+              navigate("/upload", {
+                state: { referralId: createdReferral.referralId },
+              })
+            }
+          >
+            Attach records
+          </Button>
+          <Button variant="secondary" onClick={startOver}>
+            Create another referral
+          </Button>
+        </div>
       </div>
     );
   }

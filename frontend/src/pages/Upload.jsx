@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import Card from "../components/Card";
 import FileUpload from "../components/FileUpload";
 import { apiFetch } from "../api/client";
@@ -10,6 +10,8 @@ function referralLabel(referral) {
 }
 
 export default function Upload() {
+  // Set when arriving from "Attach records" after sending a referral.
+  const preselectedId = useLocation().state?.referralId;
   const [referrals, setReferrals] = useState([]);
   const [referralId, setReferralId] = useState("");
   const [loading, setLoading] = useState(true);
@@ -30,7 +32,11 @@ export default function Upload() {
         );
 
         setReferrals(mine);
-        if (mine.length === 1) setReferralId(mine[0].referralId);
+        if (mine.some((r) => r.referralId === preselectedId)) {
+          setReferralId(preselectedId);
+        } else if (mine.length === 1) {
+          setReferralId(mine[0].referralId);
+        }
       })
       .catch((err) => {
         if (active) setError(err.message);
@@ -42,7 +48,7 @@ export default function Upload() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [preselectedId]);
 
   return (
     <div
