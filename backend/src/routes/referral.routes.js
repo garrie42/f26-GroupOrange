@@ -25,6 +25,7 @@ router.get(
                 referralId: true,
                 status: true,
                 createdAt: true,
+                refProviderId: true,
                 patient: {
                     select: { firstName: true }
                 },

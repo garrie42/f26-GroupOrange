@@ -1,8 +1,49 @@
-
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import Card from "../components/Card";
 import FileUpload from "../components/FileUpload";
+import { apiFetch } from "../api/client";
+
+function referralLabel(referral) {
+  const status = referral.status.replace(/_/g, " ").toLowerCase();
+  return `${referral.patient.firstName} → ${referral.recProvider.name} · ${status} · ${referral.referralId.slice(0, 8)}`;
+}
 
 export default function Upload() {
+  const [referrals, setReferrals] = useState([]);
+  const [referralId, setReferralId] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  // Records are attached to a referral after it is created (#135).
+  // Only the referring provider can attach (enforced in upload.routes.js),
+  // so list just the open referrals this user created.
+  useEffect(() => {
+    let active = true;
+
+    Promise.all([apiFetch("/api/me"), apiFetch("/api/referrals")])
+      .then(([me, data]) => {
+        if (!active) return;
+
+        const mine = data.referrals.filter(
+          (r) => r.refProviderId === me.user.userId && r.status !== "COMPLETE"
+        );
+
+        setReferrals(mine);
+        if (mine.length === 1) setReferralId(mine[0].referralId);
+      })
+      .catch((err) => {
+        if (active) setError(err.message);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <div
       className="upload-page"
@@ -26,14 +67,69 @@ export default function Upload() {
             padding-top: 1.5rem;
             padding-bottom: 1.5rem;
           }
+
+          .upload-page .upload-referral {
+            margin-bottom: 1.25rem;
+            text-align: left;
+          }
+
+          .upload-page .upload-referral label {
+            display: block;
+            margin-bottom: 6px;
+            color: #102c48;
+            font-size: 15px;
+            font-weight: 600;
+          }
+
+          .upload-page .upload-referral select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: #ffffff;
+            color: #102c48;
+            font-size: 15px;
+            box-sizing: border-box;
+          }
         `}
       </style>
 
       <Card
         title="Upload Records"
-        subtitle="Share a patient record securely."
+        subtitle="Attach a patient record to one of your referrals."
       >
-        <FileUpload />
+        <div className="upload-referral">
+          <label htmlFor="upload-referral-select">Referral</label>
+
+          {loading && <p className="upload-hint">Loading your referrals...</p>}
+
+          {!loading && error && <p className="upload-error">{error}</p>}
+
+          {!loading && !error && referrals.length === 0 && (
+            <p className="upload-hint">
+              You have no open referrals.{" "}
+              <Link to="/referrals/new">Create a referral</Link> first, then
+              attach records to it here.
+            </p>
+          )}
+
+          {!loading && !error && referrals.length > 0 && (
+            <select
+              id="upload-referral-select"
+              value={referralId}
+              onChange={(e) => setReferralId(e.target.value)}
+            >
+              <option value="">Select a referral</option>
+              {referrals.map((r) => (
+                <option key={r.referralId} value={r.referralId}>
+                  {referralLabel(r)}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
+
+        <FileUpload referralId={referralId} />
       </Card>
     </div>
   );

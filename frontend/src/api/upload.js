@@ -1,14 +1,15 @@
-// DEV ONLY: stands in for a real session until login issues tokens.
-// See backend/src/middleware/devAuth.js. Replace with the real auth
-// header once sessions exist.
-const DEV_USER = "test.provider@patientpath.dev";
+import { getCurrentUserEmail } from "./client";
 
 // Uses XMLHttpRequest instead of fetch because fetch can't report
 // upload progress.
-export function uploadFile(file, onProgress) {
+//
+// referralId attaches the file to that referral (#135). The backend then
+// creates a records row linked to it. Only the referring provider can attach.
+export function uploadFile(file, onProgress, referralId) {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     const formData = new FormData();
+    if (referralId) formData.append("referralId", referralId);
     formData.append("file", file); // field name must match upload.single("file")
 
     xhr.upload.onprogress = (event) => {
@@ -38,7 +39,9 @@ export function uploadFile(file, onProgress) {
     xhr.onerror = () => reject(new Error("Unable to connect to the server."));
 
     xhr.open("POST", "/api/upload");
-    xhr.setRequestHeader("x-dev-user", DEV_USER);
+    // DEV ONLY: same signed-in user apiFetch sends (see api/client.js).
+    const email = getCurrentUserEmail();
+    if (email) xhr.setRequestHeader("x-dev-user", email);
     // Don't set Content-Type. The browser adds the multipart boundary itself.
     xhr.send(formData);
   });
