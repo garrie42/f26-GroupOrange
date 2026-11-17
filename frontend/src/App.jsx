@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import {
   HashRouter,
@@ -13,9 +12,11 @@ import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import Portal from "./pages/Portal";
 import Admin from "./pages/Admin";
+import AuditLog from "./components/AuditLog";
 import ComponentDemo from "./pages/ComponentDemo";
 import Upload from "./pages/Upload";
 import NewReferral from "./pages/NewReferral";
+import OfflineBanner from "./components/OfflineBanner";
 import {
   apiFetch,
   setCurrentUserEmail,
@@ -33,7 +34,15 @@ function getLandingPage(user) {
 
 function SystemAdmin() {
   return (
-    <main style={{ padding: "2rem", maxWidth: "900px", margin: "0 auto" }}>
+    <main
+      style={{
+        padding: "2rem",
+        maxWidth: "1400px",
+        width: "100%",
+        boxSizing: "border-box",
+        margin: "0 auto",
+      }}
+    >
       <h1>System Administration</h1>
       <p>Manage PatientPath system users, roles, and security.</p>
 
@@ -46,12 +55,7 @@ function SystemAdmin() {
           borderRadius: "10px",
         }}
       >
-        <h2>Coming Soon</h2>
-        <p>
-          System administration features are currently under development.
-          User management, role management, and audit logs will be available
-          in a future update.
-        </p>
+        <AuditLog />
       </section>
     </main>
   );
@@ -215,6 +219,7 @@ function AppContent() {
 function App() {
   return (
     <HashRouter>
+      <OfflineBanner />
       <AppContent />
     </HashRouter>
   );

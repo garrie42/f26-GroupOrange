@@ -7,6 +7,7 @@ import Modal from "../components/Modal";
 import StatusBadge from "../components/StatusBadge";
 import StatusTimeline from "../components/StatusTimeline";
 import Notification from "../components/Notification";
+import SyncStatus from "../components/SyncStatus";
 
 const sampleHistory = [
   {
@@ -61,6 +62,7 @@ const notificationExamples = {
 function ComponentDemo() {
   const [modalOpen, setModalOpen] = useState(false);
   const [notification, setNotification] = useState(null);
+  const [syncStatus, setSyncStatus] = useState("pending");
 
   const closeNotification = useCallback(() => {
     setNotification(null);
@@ -121,6 +123,36 @@ function ComponentDemo() {
           </Button>
           <Button onClick={() => showNotification("error")}>
             Show Error
+          </Button>
+        </div>
+      </Card>
+
+      <br />
+
+      <Card
+        title="Sync Status"
+        subtitle="Preview the three synchronization states"
+      >
+        <SyncStatus status={syncStatus} />
+
+        <div
+          style={{
+            display: "flex",
+            gap: "0.5rem",
+            flexWrap: "wrap",
+            marginTop: "1rem",
+          }}
+        >
+          <Button onClick={() => setSyncStatus("syncing")}>
+            Show Syncing
+          </Button>
+
+          <Button onClick={() => setSyncStatus("synced")}>
+            Show Synced
+          </Button>
+
+          <Button onClick={() => setSyncStatus("pending")}>
+            Show Pending
           </Button>
         </div>
       </Card>
