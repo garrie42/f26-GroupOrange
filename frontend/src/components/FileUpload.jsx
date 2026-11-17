@@ -22,7 +22,9 @@ function formatSize(bytes) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-export default function FileUpload() {
+// referralId: the referral to attach the file to (#135). Upload stays
+// disabled until the page passes one in.
+export default function FileUpload({ referralId }) {
   const [file, setFile] = useState(null);
   const [error, setError] = useState("");
   const [isDragging, setIsDragging] = useState(false);
@@ -80,7 +82,7 @@ export default function FileUpload() {
     setStatus("uploading");
 
     try {
-      const data = await uploadFile(file, setProgress);
+      const data = await uploadFile(file, setProgress, referralId);
       setResult(data);
       setStatus("success");
     } catch (err) {
@@ -96,6 +98,11 @@ export default function FileUpload() {
         <p className="upload-hint">
           {result?.fileName} ({formatSize(result?.fileSize ?? 0)})
         </p>
+        {result?.referralId && (
+          <p className="upload-hint">
+            Attached to referral {result.referralId.slice(0, 8)}
+          </p>
+        )}
         <Button onClick={reset}>Upload another</Button>
       </div>
     );
@@ -134,7 +141,7 @@ export default function FileUpload() {
             <Button onClick={reset} disabled={isUploading}>
               Remove
             </Button>
-            <Button onClick={handleUpload} disabled={isUploading}>
+            <Button onClick={handleUpload} disabled={isUploading || !referralId}>
               {isUploading ? "Uploading..." : status === "error" ? "Retry" : "Upload"}
             </Button>
           </div>
