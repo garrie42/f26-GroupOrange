@@ -116,7 +116,7 @@ async function fireAlerts({ alertType, auditAction, cutoff, now }) {
             //System action, so no userID. resourceID points at the flagged referral.
             await tx.auditLog.createMany({
                 data: created.map(({ referralId }) => ({
-                    action: auditAction,
+                    actionType: auditAction,
                     timestamp: now,
                     resourceId: referralId
                 }))
