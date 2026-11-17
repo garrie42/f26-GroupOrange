@@ -13,7 +13,7 @@ Scoped access endpoints, local demo instructions, and AWS deployment details:
 - James Woodson — jwood116@odu.edu — Therealbookey
 - Darnell Barnes — dbarn032@odu.edu — dbarnes4
 - Grace Wright — gwrig007@odu.edu — gwrig007
-- Christopher DeHaven — cdeha003@odu.edu — labrador862
+- Christopher DeHaven — cdeha003@odu.edu — labrador862 
 - Mia Lai — mlai004@odu.edu — MiaLai03
 - Jacqueline Simmons — jsimm046@odu.edu — jsimm046
 
