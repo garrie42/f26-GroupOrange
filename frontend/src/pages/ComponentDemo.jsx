@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import Button from "../components/Button";
 import Input from "../components/Input";
 import Card from "../components/Card";
@@ -6,6 +6,7 @@ import Badge from "../components/Badge";
 import Modal from "../components/Modal";
 import StatusBadge from "../components/StatusBadge";
 import StatusTimeline from "../components/StatusTimeline";
+import Notification from "../components/Notification";
 import SyncStatus from "../components/SyncStatus";
 
 const sampleHistory = [
@@ -39,9 +40,41 @@ const sampleHistory = [
   },
 ];
 
+const notificationExamples = {
+  success: {
+    title: "Referral submitted",
+    message: "The referral was submitted successfully.",
+  },
+  info: {
+    title: "Referral updated",
+    message: "A referral status has changed. Review its history for details.",
+  },
+  warning: {
+    title: "Stale referral",
+    message: "This referral has had no activity for 48 hours.",
+  },
+  error: {
+    title: "Referral escalated",
+    message: "This referral has had no activity for 72 hours and needs attention.",
+  },
+};
+
 function ComponentDemo() {
   const [modalOpen, setModalOpen] = useState(false);
+  const [notification, setNotification] = useState(null);
   const [syncStatus, setSyncStatus] = useState("pending");
+
+  const closeNotification = useCallback(() => {
+    setNotification(null);
+  }, []);
+
+  function showNotification(variant) {
+    setNotification({
+      id: crypto.randomUUID(),
+      variant,
+      ...notificationExamples[variant],
+    });
+  }
 
   return (
     <div
@@ -53,6 +86,48 @@ function ComponentDemo() {
     >
       <h1>PatientPath Design System</h1>
       <p>Shared component preview</p>
+
+      <Card
+        title="Notifications"
+        subtitle="Sample banners and toast notifications"
+      >
+        <Notification
+          variant="warning"
+          title="Stale referral"
+          message="This referral has had no activity for 48 hours."
+        />
+
+        <br />
+
+        <p>
+          Select a button to preview a toast. Success and information
+          messages close after five seconds. Warnings and errors stay
+          visible until dismissed.
+        </p>
+
+        <div
+          style={{
+            display: "flex",
+            gap: "0.5rem",
+            flexWrap: "wrap",
+          }}
+        >
+          <Button onClick={() => showNotification("success")}>
+            Show Success
+          </Button>
+          <Button onClick={() => showNotification("info")}>
+            Show Information
+          </Button>
+          <Button onClick={() => showNotification("warning")}>
+            Show Warning
+          </Button>
+          <Button onClick={() => showNotification("error")}>
+            Show Error
+          </Button>
+        </div>
+      </Card>
+
+      <br />
 
       <Card
         title="Sync Status"
@@ -159,6 +234,23 @@ function ComponentDemo() {
           Close
         </Button>
       </Modal>
+
+      {notification && (
+        <Notification
+          key={notification.id}
+          mode="toast"
+          variant={notification.variant}
+          title={notification.title}
+          message={notification.message}
+          duration={
+            notification.variant === "success" ||
+            notification.variant === "info"
+              ? 5000
+              : 0
+          }
+          onClose={closeNotification}
+        />
+      )}
     </div>
   );
 }
