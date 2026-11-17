@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import {
   HashRouter,
@@ -17,6 +16,7 @@ import AuditLog from "./components/AuditLog";
 import ComponentDemo from "./pages/ComponentDemo";
 import Upload from "./pages/Upload";
 import NewReferral from "./pages/NewReferral";
+import OfflineBanner from "./components/OfflineBanner";
 import {
   apiFetch,
   setCurrentUserEmail,
@@ -219,6 +219,7 @@ function AppContent() {
 function App() {
   return (
     <HashRouter>
+      <OfflineBanner />
       <AppContent />
     </HashRouter>
   );
