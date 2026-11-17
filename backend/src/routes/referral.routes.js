@@ -5,6 +5,7 @@ const requirePermission = require("../middleware/requirePermission");
 const { PERMISSIONS } = require("../auth/permissions");
 const { validateTransition } = require("../utils/referralStatus");
 const { broadcastReferralStatusChange } = require("../websocket");
+const { logAuditEvent } = require("../utils/auditLog");
 
 const router = express.Router();
 
@@ -26,6 +27,7 @@ router.get(
                 status: true,
                 createdAt: true,
                 refProviderId: true,
+                recProviderId: true,
                 patient: {
                     select: { firstName: true }
                 },
@@ -51,7 +53,14 @@ router.get(
             orderBy: { createdAt: "desc" }
         });
 
-        return res.json({ referrals });
+        // Status moves (review, accept, complete) are the receiving
+        // specialist's actions. The UI shows the button only when this is true.
+        return res.json({
+            referrals: referrals.map((referral) => ({
+                ...referral,
+                canUpdateStatus: referral.recProviderId === req.user.userId
+            }))
+        });
     }
 );
 
@@ -144,22 +153,35 @@ router.post(
 
         const refProviderId = req.user.userId;
 
-        const referral = await prisma.referral.create({
-            data: {
-                patientId,
-                refProviderId,
-                recProviderId,
-                records: {
-                    create: Array.isArray(recordIds)
-                        ? recordIds.map((recordId) => ({
-                            recordId
-                        }))
-                        : []
+        const referral = await prisma.$transaction(async (tx) => {
+            const created = await tx.referral.create({
+                data: {
+                    patientId,
+                    refProviderId,
+                    recProviderId,
+                    records: {
+                        create: Array.isArray(recordIds)
+                            ? recordIds.map((recordId) => ({
+                                recordId
+                            }))
+                            : []
+                    },
+                    // Starting point of the status timeline (no old status).
+                    statusHistory: {
+                        create: {
+                            changedBy: refProviderId,
+                            newStatus: "PENDING"
+                        }
+                    }
+                },
+                include: {
+                    records: true
                 }
-            },
-            include: {
-                records: true
-            }
+            });
+
+            await logAuditEvent(tx, req.user, "REFERRAL_CREATE", created.referralId, req.ip);
+
+            return created;
         });
 
         return res.status(201).json({
@@ -228,13 +250,10 @@ router.patch(
             });
         }
 
-        const isAssociatedProvider =
-            referral.refProviderId === req.user.userId ||
-            referral.recProviderId === req.user.userId;
-
-        if (!isAssociatedProvider) {
+        // Only the receiving specialist moves a referral forward.
+        if (referral.recProviderId !== req.user.userId) {
             return res.status(403).json({
-                error: "You cannot update this referral"
+                error: "Only the receiving provider can update this referral's status"
             });
         }
 
@@ -269,6 +288,8 @@ router.patch(
                     newStatus: status
                 }
             });
+
+            await logAuditEvent(tx, req.user, "REFERRAL_STATUS_CHANGE", referralId, req.ip);
 
             return tx.referral.findUnique({
                 where: { referralId }

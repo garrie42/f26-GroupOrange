@@ -305,7 +305,7 @@ function ReferralHistoryForUser({ email }) {
                     </div>
                   </div>
 
-                  {nextStatus && (
+                  {nextStatus && referral.canUpdateStatus && (
                     <div className="referral-card-footer">
                       <button
                         type="button"
