@@ -29,6 +29,12 @@ git pull
 
 Write-Host "Updating the backend..."
 Set-Location $backend
+
+# Add any settings the newest .env.example has that .env is missing,
+# and generate the file encryption key if it is blank. See env-sync.ps1.
+. (Join-Path $projectRoot "env-sync.ps1")
+$null = Sync-BackendEnv -BackendPath $backend
+
 npm install
 docker compose up -d
 npx prisma migrate deploy

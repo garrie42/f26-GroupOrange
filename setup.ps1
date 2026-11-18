@@ -16,6 +16,10 @@ if (!(Test-Path $backend) -or !(Test-Path $frontend)) {
     exit 1
 }
 
+# Sync-BackendEnv: creates backend/.env, adds missing settings, generates the
+# file encryption key. See env-sync.ps1.
+. (Join-Path $projectRoot "env-sync.ps1")
+
 # Skip setup when all important setup files are present
 $setupComplete =
     (Test-Path $setupMarker) -and
@@ -24,6 +28,9 @@ $setupComplete =
     (Test-Path $frontendModules)
 
 if ($setupComplete) {
+    # Still bring an older .env up to date (for example, a missing encryption key).
+    $null = Sync-BackendEnv -BackendPath $backend
+
     Write-Host "PatientPath has already been set up correctly."
     Write-Host "Nothing needs to be installed or configured."
     Write-Host ""
@@ -91,12 +98,9 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
-if (!(Test-Path $envFile)) {
-    Copy-Item ".env.example" ".env"
-    Write-Host "Created backend/.env"
-}
-else {
-    Write-Host "backend/.env already exists. Skipping."
+if (!(Sync-BackendEnv -BackendPath $backend)) {
+    Read-Host "Press Enter to close"
+    exit 1
 }
 
 docker compose up -d
