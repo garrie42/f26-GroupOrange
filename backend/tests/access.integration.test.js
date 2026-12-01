@@ -2,6 +2,7 @@ const { test, before, after } = require("node:test");
 const assert = require("node:assert/strict");
 const { randomUUID, randomBytes } = require("node:crypto");
 const { once } = require("node:events");
+const {createPatientRecordPdf} = require("./fixtures/patientRecordPdf");
 
 // Refuse to use the developer's normal database or a remote database.
 const databaseUrl = process.env.TEST_DATABASE_URL;
@@ -114,33 +115,197 @@ test("grant checks authentication, permissions, ownership, consent, and record s
 
 test("upload, grant, scoped download, and idempotent revoke work end to end", async () => {
     const f = await fixture();
+
+    // Generate a real PDF matching this fixture's patient.
+    const pdf = createPatientRecordPdf(f.patient.firstName);
+
     const form = new FormData();
     form.append("referralId", f.referral.referralId);
-    form.append("file", new Blob(["%PDF-1.4 synthetic access test"], { type: "application/pdf" }), "synthetic.pdf");
-    const upload = await fetch(`${base}/api/upload`, { method: "POST", headers: { "x-dev-user": f.grantor.email }, body: form });
-    assert.equal(upload.status, 200);
+    form.append(
+        "file",
+        new Blob([pdf], { type: "application/pdf" }),
+        "synthetic.pdf"
+    );
+
+    const upload = await fetch(`${base}/api/upload`, {
+        method: "POST",
+        headers: {
+            "x-dev-user": f.grantor.email
+        },
+        body: form
+    });
+
     const record = await upload.json();
-    storageKeys.push((await prisma.record.findUnique({ where: { recordId: record.recordId } })).storageKey);
-    const response = await request("/api/access/grant", f.grantor, { ...f.body, recordIds: [record.recordId] });
+
+    assert.equal(upload.status, 200, JSON.stringify(record));
+
+    const storedRecord = await prisma.record.findUnique({
+        where: { recordId: record.recordId }
+    });
+
+    storageKeys.push(storedRecord.storageKey);
+
+    assert.equal(record.patientNameMatched, true);
+
+    const response = await request(
+        "/api/access/grant",
+        f.grantor,
+        {
+            ...f.body,
+            recordIds: [record.recordId]
+        }
+    );
+
     assert.equal(response.status, 201);
     assert.equal(response.headers.get("cache-control"), "no-store");
-    const { grant: g, credentials: { token } } = response.data;
-    const stored = await prisma.accessGrant.findUnique({ where: { grantId: g.grantId } });
+
+    const {
+        grant: g,
+        credentials: { token }
+    } = response.data;
+
+    const stored = await prisma.accessGrant.findUnique({
+        where: { grantId: g.grantId }
+    });
+
     assert.equal(stored.tokenHash, hashToken(token));
     assert.ok(!JSON.stringify(stored).includes(token));
-    const path = `/api/access/${g.grantId}/records/${record.recordId}`;
-    const headers = { authorization: `Bearer ${token}` };
-    assert.equal((await request(path, f.outsider, null, "GET", headers)).status, 404);
-    assert.equal((await request(path, f.recipient, null, "GET")).status, 401);
-    assert.equal((await request(path, f.recipient, null, "GET", headers)).data, "%PDF-1.4 synthetic access test");
-    assert.equal((await request(`/api/access/${g.grantId}/records/${f.record.recordId}`, f.recipient, null, "GET", headers)).status, 403);
-    assert.equal((await request(`/api/access/${g.grantId}/revoke`, f.outsider)).status, 403);
-    const revoked = await request(`/api/access/${g.grantId}/revoke`, f.grantor);
-    const repeated = await request(`/api/access/${g.grantId}/revoke`, f.grantor);
+
+    const path =
+        `/api/access/${g.grantId}/records/${record.recordId}`;
+
+    const headers = {
+        authorization: `Bearer ${token}`
+    };
+
+    assert.equal(
+        (await request(path, f.outsider, null, "GET", headers)).status,
+        404
+    );
+
+    assert.equal(
+        (await request(path, f.recipient, null, "GET")).status,
+        401
+    );
+
+    // Verify that encryption/storage/download preserve the exact PDF bytes.
+    const download = await fetch(`${base}${path}`, {
+        headers: {
+            "x-dev-user": f.recipient.email,
+            ...headers
+        }
+    });
+
+    assert.equal(download.status, 200);
+
+    assert.deepEqual(
+        Buffer.from(await download.arrayBuffer()),
+        pdf
+    );
+
+    assert.equal(
+        (
+            await request(
+                `/api/access/${g.grantId}/records/${f.record.recordId}`,
+                f.recipient,
+                null,
+                "GET",
+                headers
+            )
+        ).status,
+        403
+    );
+
+    assert.equal(
+        (
+            await request(
+                `/api/access/${g.grantId}/revoke`,
+                f.outsider
+            )
+        ).status,
+        403
+    );
+
+    const revoked = await request(
+        `/api/access/${g.grantId}/revoke`,
+        f.grantor
+    );
+
+    const repeated = await request(
+        `/api/access/${g.grantId}/revoke`,
+        f.grantor
+    );
+
     assert.equal(revoked.status, 200);
-    assert.equal(repeated.data.grant.revokedAt, revoked.data.grant.revokedAt);
-    assert.equal((await request(path, f.recipient, null, "GET", headers)).status, 403);
-    assert.equal(await prisma.auditLog.count({ where: { resourceId: g.grantId, actionType: "ACCESS_REVOKE" } }), 1);
+
+    assert.equal(
+        repeated.data.grant.revokedAt,
+        revoked.data.grant.revokedAt
+    );
+
+    assert.equal(
+        (await request(path, f.recipient, null, "GET", headers)).status,
+        403
+    );
+
+    assert.equal(
+        await prisma.auditLog.count({
+            where: {
+                resourceId: g.grantId,
+                actionType: "ACCESS_REVOKE"
+            }
+        }),
+        1
+    );
+});
+
+test("a mismatching patient name is rejected before a record is created", async () => {
+    const f = await fixture();
+
+    const before = await prisma.record.count({
+        where: { patientId: f.patient.patientId }
+    });
+
+    const form = new FormData();
+    form.append("referralId", f.referral.referralId);
+    form.append(
+        "file",
+        new Blob(
+            [createPatientRecordPdf("Different")],
+            { type: "application/pdf" }
+        ),
+        "wrong-patient.pdf"
+    );
+
+    const response = await fetch(`${base}/api/upload`, {
+        method: "POST",
+        headers: {
+            "x-dev-user": f.grantor.email
+        },
+        body: form
+    });
+
+    const body = await response.json();
+
+    assert.equal(response.status, 422);
+    assert.match(body.error, /does not match/i);
+
+    assert.equal(
+        await prisma.record.count({
+            where: { patientId: f.patient.patientId }
+        }),
+        before
+    );
+
+    assert.equal(
+        await prisma.auditLog.count({
+            where: {
+                userId: f.grantor.userId,
+                actionType: "RECORD_UPLOAD"
+            }
+        }),
+        0
+    );
 });
 
 test("expiration and patient consent withdrawal invalidate issued tokens", async () => {

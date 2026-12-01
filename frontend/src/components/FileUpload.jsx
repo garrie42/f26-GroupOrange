@@ -95,14 +95,23 @@ export default function FileUpload({ referralId }) {
     return (
       <div className="upload-success">
         <p className="upload-success-title">Upload complete</p>
+
+        {result?.patientNameMatched && (
+          <p className="upload-hint">
+            The patient name matches the selected referral.
+          </p>
+        )}
+
         <p className="upload-hint">
           {result?.fileName} ({formatSize(result?.fileSize ?? 0)})
         </p>
+
         {result?.referralId && (
           <p className="upload-hint">
             Attached to referral {result.referralId.slice(0, 8)}
           </p>
         )}
+
         <Button onClick={reset}>Upload another</Button>
       </div>
     );
@@ -120,7 +129,7 @@ export default function FileUpload({ referralId }) {
         onClick={() => !isUploading && inputRef.current.click()}
       >
         <p className="upload-zone-text">Drag a file here, or click to browse</p>
-        <p className="upload-hint">PDF, JPEG, or PNG up to 10 MB</p>
+        <p className="upload-hint">PDF, JPEG, or PNG up to 10 MB. PDFs may contain up to 20 pages.</p>
         <input
           ref={inputRef}
           type="file"
@@ -146,6 +155,12 @@ export default function FileUpload({ referralId }) {
             </Button>
           </div>
         </div>
+      )}
+
+      {isUploading && progress === 100 && (
+        <p className="upload-hint" role="status">
+          Reading the document and checking the patient name...
+        </p>
       )}
 
       {isUploading && (
