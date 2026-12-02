@@ -274,6 +274,22 @@ Replace `describe_your_change` with a short description such as `add_appointment
 For the lab submission's database index check and scheduler explanation, see [Database support and referral automation: lab submission notes](docs/database-and-automation-lab.md).
 
 ---
+
+## Uploading patient records
+
+PatientPath checks whether the patient name in an uploaded document matches
+the patient associated with the selected referral.
+
+### Supported files
+
+- PDFs containing selectable text.
+- Scanned PDFs.
+- JPEG and PNG images.
+- Maximum file size: 10 MB.
+- Maximum PDF length: 20 pages.
+
+---
+
 ## Developer Quick Reference
 
 Common commands used while developing PatientPath:
