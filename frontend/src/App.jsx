@@ -140,7 +140,7 @@ function AppContent() {
           }
         />
 
-        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/dashboard" element={<Dashboard user={user} />} />
         <Route path="/portal" element={<Portal />} />
         <Route path="/admin" element={<Admin />} />
         <Route path="/system-admin" element={<SystemAdmin />} />

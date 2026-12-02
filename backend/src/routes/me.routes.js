@@ -5,9 +5,9 @@ const loadUserAccess = require("../auth/loadUserAccess");
 const router = express.Router();
 
 // GET /api/me
-// Returns the current user's role and permissions so the frontend can decide
-// which nav items to show (issues #15 / #17). The frontend only uses this for
-// display; the backend still enforces every permission on every route.
+// Returns the current user's role, organization type, and permissions.
+// The frontend only uses this for display; the backend still enforces
+// every permission on every route.
 router.get("/", async (req, res) => {
     if (!req.user || !req.user.userId) {
         return res.status(401).json({
@@ -32,6 +32,7 @@ router.get("/", async (req, res) => {
             name: access.name,
             email: access.email,
             role: access.role,
+            organizationType: access.organizationType,
             permissions: [...access.permissions].sort()
         }
     });
