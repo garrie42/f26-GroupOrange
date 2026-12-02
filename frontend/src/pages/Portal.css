@@ -106,3 +106,260 @@
     padding: 16px;
   }
 }
+
+/* PatientPath unified patient portal styling */
+
+.patient-portal {
+  background: #f0f7fc;
+  color: #102c48;
+  font-family: Arial, sans-serif;
+  flex: 1;
+  min-height: 0;
+}
+
+body:has(.patient-portal) #root {
+  background: #f0f7fc;
+}
+
+/* Portal heading */
+
+.patient-portal .portal-header {
+  background: #f0f7fc;
+  padding: 24px 24px 20px;
+}
+
+.patient-portal .portal-header h1 {
+  color: #102c48;
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  line-height: 1.2;
+  margin: 0 0 12px;
+}
+
+.patient-portal .portal-header p {
+  color: #64748b;
+  font-size: 16px;
+}
+
+.patient-portal .portal-header::after {
+  background: linear-gradient(90deg, #205481, #009d9c);
+  margin-top: 18px;
+}
+
+/* Navigation tabs */
+
+.patient-portal .portal-tabs {
+  gap: 8px;
+  padding: 12px 20px;
+  border-bottom: 1px solid #dce5ed;
+}
+
+.patient-portal .portal-tabs button {
+  border: none;
+  border-radius: 8px;
+  color: #475569;
+  transition: background 0.2s, color 0.2s;
+}
+
+.patient-portal .portal-tabs button:hover {
+  background: #edf6f8;
+  color: #007d80;
+}
+
+.patient-portal .portal-tabs button.active {
+  background: #e5f5f5;
+  color: #007d80;
+}
+
+.patient-portal .portal-tabs button:focus-visible {
+  outline-color: #007d80;
+}
+
+/* Consistent content widths */
+
+.patient-portal .portal-content {
+  width: 100%;
+  max-width: 1100px;
+  box-sizing: border-box;
+  padding: 24px;
+}
+
+.patient-portal .patient-records,
+.patient-portal .patient-activity,
+.patient-portal .access-management,
+.patient-portal .tracker {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+/* Section headings */
+
+.patient-portal .records-header,
+.patient-portal .activity-header,
+.patient-portal .access-header > div {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  text-align: left;
+  margin-bottom: 20px;
+}
+
+.patient-portal .records-header h2,
+.patient-portal .activity-header h2,
+.patient-portal .access-header h2,
+.patient-portal .tracker h2 {
+  color: #102c48;
+  font-family: Arial, sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 0 0 8px;
+}
+
+.patient-portal .records-header p,
+.patient-portal .activity-header p,
+.patient-portal .access-header p,
+.patient-portal .tracker-hint {
+  color: #64748b;
+  font-size: 15px;
+  line-height: 1.6;
+  opacity: 1;
+}
+
+/* Cards */
+
+.patient-portal .record-card,
+.patient-portal .activity-card,
+.patient-portal .tracker-card,
+.patient-portal .access-table-container {
+  background: #ffffff;
+  border: 1px solid #dce5ed;
+  border-radius: 12px;
+  box-shadow: 0 3px 10px rgba(16, 44, 72, 0.05);
+}
+
+.patient-portal .record-card-header h3,
+.patient-portal .activity-card h3,
+.patient-portal .tracker-card-header h4,
+.patient-portal .tracker h3 {
+  color: #102c48;
+  font-weight: 700;
+}
+
+.patient-portal .activity-card {
+  text-align: left;
+}
+
+.patient-portal .activity-card p {
+  margin-top: 8px;
+}
+
+.patient-portal .activity-item.referral .activity-indicator {
+  background: #205481;
+}
+
+/* Manage Access */
+
+.patient-portal .access-header {
+  gap: 0;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #dce5ed;
+}
+
+.patient-portal .access-header > .access-grant-button {
+  align-self: flex-start;
+}
+
+.patient-portal .access-grant-button {
+  background: #205481;
+  font-size: 14px;
+}
+
+.patient-portal .access-grant-button:hover {
+  background: #153d61;
+}
+
+.patient-portal .access-section-title {
+  color: #102c48;
+  font-size: 20px;
+}
+
+.patient-portal .access-provider-count {
+  background: #e8f0fb;
+  color: #205481;
+  border: none;
+}
+
+.patient-portal .access-table thead {
+  background: #f4f8fb;
+}
+
+.patient-portal .access-table th {
+  color: #102c48;
+  font-size: 14px;
+  border-bottom: 1px solid #dce5ed;
+}
+
+.patient-portal .access-table td {
+  font-size: 14px;
+}
+
+.patient-portal .access-provider-name {
+  color: #102c48;
+}
+
+/* Referral tracker */
+
+.patient-portal .tracker-meta {
+  color: #64748b;
+  opacity: 1;
+}
+
+.patient-portal .tracker-description {
+  color: #475569;
+}
+
+.patient-portal .tracker-history summary {
+  color: #205481;
+}
+
+.patient-portal .tracker-step--done .tracker-step-dot,
+.patient-portal .tracker-step--current .tracker-step-dot,
+.patient-portal .tracker-step--done:not(:first-child)::before,
+.patient-portal .tracker-step--current:not(:first-child)::before {
+  background: #205481;
+}
+
+.patient-portal .tracker-step--current .tracker-step-dot {
+  box-shadow: 0 0 0 4px #dcecf7;
+}
+
+/* Responsive styling */
+
+@media (max-width: 600px) {
+  .patient-portal .portal-header h1 {
+    font-size: 28px;
+  }
+
+  .patient-portal .portal-content {
+    padding: 16px;
+  }
+
+  .patient-portal .portal-tabs {
+    gap: 4px;
+    padding: 10px;
+  }
+
+  .patient-portal .records-header h2,
+  .patient-portal .activity-header h2,
+  .patient-portal .access-header h2,
+  .patient-portal .tracker h2 {
+    font-size: 22px;
+  }
+
+  .patient-portal .tracker-step {
+    font-size: 11px;
+  }
+}

@@ -144,3 +144,15 @@
     font-size: 11px;
   }
 }
+
+/* Allow the login background to fill the browser window */
+body:has(.login-page) #root {
+  width: 100%;
+  max-width: 100%;
+  border-inline: none;
+}
+
+.login-page {
+  flex: 1;
+  min-height: 100vh;
+}

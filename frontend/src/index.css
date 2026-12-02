@@ -114,3 +114,12 @@ code {
     font-size: 28px;
   }
 }
+
+/* Match the dashboard and New Referral page background */
+body:has(.upload-page) {
+  background: #ffffff;
+}
+
+body:has(.upload-page) #root {
+  background: #f0f7fc;
+}

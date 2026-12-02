@@ -318,10 +318,10 @@ export default function AuditLog() {
 
   const inputStyle = {
     padding: "10px",
-    border: "1px solid #94a3b8",
+    border: "1px solid #dbe8f3",
     borderRadius: "6px",
     backgroundColor: "#ffffff",
-    color: "#000000",
+    color: "#102c48",
     width: "100%",
     boxSizing: "border-box",
     fontSize: "14px",
@@ -332,15 +332,15 @@ export default function AuditLog() {
     marginBottom: "7px",
     fontWeight: "600",
     fontSize: "14px",
-    color: "#000000",
+    color: "#102c48",
   };
 
   const cellStyle = {
     padding: "14px 12px",
-    borderBottom: "1px solid #cbd5e1",
+    borderBottom: "1px solid #dbe8f3",
     textAlign: "left",
     fontSize: "13px",
-    color: "#000000",
+    color: "#102c48",
     verticalAlign: "middle",
     overflowWrap: "anywhere",
   };
@@ -348,27 +348,27 @@ export default function AuditLog() {
   const buttonStyle = {
     padding: "10px 16px",
     borderRadius: "6px",
-    border: "1px solid #94a3b8",
+    border: "1px solid #dbe8f3",
     cursor: "pointer",
     fontWeight: "600",
   };
 
   const menuButtonStyle = {
     padding: "8px 10px",
-    border: "1px solid #cbd5e1",
+    border: "1px solid #dbe8f3",
     borderRadius: "5px",
     backgroundColor: "#ffffff",
-    color: "#000000",
+    color: "#102c48",
     cursor: "pointer",
     fontSize: "12px",
     fontWeight: "600",
   };
 
   return (
-    <section style={{ color: "#000000" }}>
+    <section style={{ color: "#102c48" }}>
       <h2 style={{ marginBottom: "8px" }}>Audit Logs</h2>
 
-      <p style={{ color: "#000000", marginBottom: "24px" }}>
+      <p style={{ color: "#64748b", marginBottom: "24px" }}>
         View and filter system activity.
       </p>
 
@@ -469,9 +469,9 @@ export default function AuditLog() {
             type="submit"
             style={{
               ...buttonStyle,
-              backgroundColor: "#1d4ed8",
+              backgroundColor: "#205481",
               color: "#ffffff",
-              borderColor: "#1d4ed8",
+              borderColor: "#205481",
             }}
           >
             Apply Filters
@@ -483,7 +483,7 @@ export default function AuditLog() {
             style={{
               ...buttonStyle,
               backgroundColor: "#ffffff",
-              color: "#000000",
+              color: "#102c48",
             }}
           >
             Reset Filters
@@ -511,7 +511,7 @@ export default function AuditLog() {
             style={{
               fontSize: "14px",
               marginBottom: "16px",
-              color: "#000000",
+              color: "#102c48",
             }}
           >
             {pagination.total} matching audit log entries
@@ -521,7 +521,7 @@ export default function AuditLog() {
           <div
             style={{
               overflowX: "auto",
-              border: "1px solid #bfdbfe",
+              border: "1px solid #dbe8f3",
               borderRadius: "8px",
             }}
           >
@@ -530,8 +530,8 @@ export default function AuditLog() {
                 width: "100%",
                 tableLayout: "fixed",
                 borderCollapse: "collapse",
-                backgroundColor: "#eff6ff",
-                color: "#000000",
+                backgroundColor: "#ffffff",
+                color: "#102c48",
               }}
             >
               <colgroup>
@@ -544,7 +544,7 @@ export default function AuditLog() {
               </colgroup>
 
               <thead>
-                <tr style={{ backgroundColor: "#bfdbfe" }}>
+                <tr style={{ backgroundColor: "#dbe8f3" }}>
                   {COLUMNS.map((column) => (
                     <th
                       key={column.key}
@@ -583,7 +583,7 @@ export default function AuditLog() {
                             background: "transparent",
                             border: "none",
                             padding: "4px 0",
-                            color: "#000000",
+                            color: "#102c48",
                             cursor: "pointer",
                             fontWeight: "700",
                             fontSize: "13px",
@@ -597,7 +597,7 @@ export default function AuditLog() {
                             style={{
                               color:
                                 columnFilters[column.key]
-                                  ? "#1d4ed8"
+                                  ? "#205481"
                                   : "#334155",
                             }}
                           >
@@ -632,7 +632,7 @@ export default function AuditLog() {
                               padding: "14px",
                               backgroundColor: "#ffffff",
                               border:
-                                "1px solid #93c5fd",
+                                "1px solid #dbe8f3",
                               borderRadius: "8px",
                               boxShadow:
                                 "0 8px 24px rgba(15,23,42,0.18)",
@@ -765,9 +765,9 @@ export default function AuditLog() {
                                 style={{
                                   ...menuButtonStyle,
                                   backgroundColor:
-                                    "#1d4ed8",
+                                    "#205481",
                                   borderColor:
-                                    "#1d4ed8",
+                                    "#205481",
                                   color: "#ffffff",
                                 }}
                               >
@@ -852,9 +852,9 @@ export default function AuditLog() {
                               padding: "6px 10px",
                               borderRadius: "5px",
                               border:
-                                "1px solid #93c5fd",
+                                "1px solid #dbe8f3",
                               backgroundColor: "#ffffff",
-                              color: "#1d4ed8",
+                              color: "#205481",
                               cursor: "pointer",
                               fontSize: "12px",
                               fontWeight: "600",
@@ -880,7 +880,7 @@ export default function AuditLog() {
             <p
               style={{
                 padding: "20px",
-                color: "#000000",
+                color: "#102c48",
               }}
             >
               No audit logs match the selected filters

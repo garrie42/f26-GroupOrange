@@ -119,7 +119,7 @@ export default function AppHeader({ user, onSignOut }) {
                 {user.name || "PatientPath User"}
               </span>
               <span className="app-header-user-role">
-                {ROLE_LABELS[user.role] || user.role}
+                {user.role === "PROVIDER" && user.organizationType?.trim().toLowerCase() === "specialty clinic" ? "Specialist" : ROLE_LABELS[user.role] || user.role}
               </span>
             </span>
 

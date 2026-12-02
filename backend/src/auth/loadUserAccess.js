@@ -13,6 +13,11 @@ async function loadUserAccess(userId) {
             email: true,
             name: true,
             orgId: true,
+            organization: {
+                select: {
+                    type: true
+                }
+            },
             role: {
                 select: {
                     roleName: true,
@@ -33,6 +38,7 @@ async function loadUserAccess(userId) {
         email: user.email,
         name: user.name,
         orgId: user.orgId,
+        organizationType: user.organization?.type ?? null,
         role: user.role.roleName,
         permissions: new Set(
             user.role.rolePermissions.map((rp) => rp.permission.permissionName)

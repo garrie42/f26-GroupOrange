@@ -23,7 +23,7 @@ function referralStatusClass(status) {
   if (normalized === "ACCEPTED" || normalized === "APPROVED") {
     return "approved";
   }
-  if (normalized === "COMPLETED") return "completed";
+  if (normalized === "COMPLETE" || normalized === "COMPLETED") return "completed";
   if (normalized === "REJECTED" || normalized === "DENIED") {
     return "rejected";
   }
