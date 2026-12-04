@@ -26,7 +26,7 @@ export default function NewReferral() {
 
       <Card
         title="New Referral"
-        subtitle="Choose a patient, a specialist, and the records to share."
+        subtitle="Choose a patient and a specialist. You can attach records after the referral is sent."
       >
         <ReferralForm />
       </Card>
