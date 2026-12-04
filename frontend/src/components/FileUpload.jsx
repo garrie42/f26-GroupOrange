@@ -129,7 +129,8 @@ export default function FileUpload({ referralId }) {
         onClick={() => !isUploading && inputRef.current.click()}
       >
         <p className="upload-zone-text">Drag a file here, or click to browse</p>
-        <p className="upload-hint">PDF, JPEG, or PNG up to 10 MB. PDFs may contain up to 20 pages.</p>
+        <p className="upload-hint">PDF, JPEG, or PNG · up to 10 MB</p>
+        <p className="upload-hint">PDFs: up to 20 pages</p>
         <input
           ref={inputRef}
           type="file"
