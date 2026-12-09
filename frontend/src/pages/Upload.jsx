@@ -4,9 +4,33 @@ import Card from "../components/Card";
 import FileUpload from "../components/FileUpload";
 import { apiFetch } from "../api/client";
 
+function formatStatus(status) {
+  return status
+    .toLowerCase()
+    .split("_")
+    .map((word) => word[0].toUpperCase() + word.slice(1))
+    .join(" ");
+}
+
+function formatSentDate(value) {
+  if (!value) return "";
+  return new Date(value).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+  });
+}
+
 function referralLabel(referral) {
-  const status = referral.status.replace(/_/g, " ").toLowerCase();
-  return `${referral.patient.firstName} → ${referral.recProvider.name} · ${status} · ${referral.referralId.slice(0, 8)}`;
+  const patient = [referral.patient.firstName, referral.patient.lastName]
+    .filter(Boolean)
+    .join(" ");
+  const parts = [
+    `${patient} → ${referral.recProvider.name}`,
+    formatStatus(referral.status),
+  ];
+  const sent = formatSentDate(referral.createdAt);
+  if (sent) parts.push(`sent ${sent}`);
+  return parts.join(" · ");
 }
 
 export default function Upload() {
@@ -70,7 +94,7 @@ export default function Upload() {
           }
 
           .upload-page .pp-card-content {
-            padding-top: 1.5rem;
+            padding-top: 0.75rem;
             padding-bottom: 1.5rem;
           }
 

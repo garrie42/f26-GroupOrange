@@ -198,6 +198,8 @@ export default function ReferralForm() {
 
   if (step === "review") {
     return (
+      <>
+      <p className="referral-step">Step 2 of 2: Review and send</p>
       <ReferralReview
         patientLabel={patientLabel(selectedPatient)}
         providerLabel={providerLabel(selectedProvider)}
@@ -210,11 +212,13 @@ export default function ReferralForm() {
         }}
         onSubmit={handleSubmit}
       />
+      </>
     );
   }
 
   return (
     <div className="referral-form">
+      <p className="referral-step">Step 1 of 2: Patient and specialist</p>
       <label className="referral-label">
         Patient
         <select
